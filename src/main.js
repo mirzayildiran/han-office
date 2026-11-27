@@ -336,4 +336,11 @@ async function cek(ad) {
   await fetch('/__ekran?ad=' + encodeURIComponent(ad), { method: 'POST', body: blob });
   return blob.size;
 }
-window.__ofis = { cek, sahne, kamera, kontrol, ajanlar, isik, ofis, sec, birak, onAyarKonum, tweenBasla, renderer };
+function durumVer(id, durum) {
+  const w = veri.demoIsciler?.find((x) => x.id === id);
+  if (!w) return false;
+  w.durum = durum;
+  veri.yay(veri.demoIsciler.map((x) => ({ ...x })));
+  return true;
+}
+window.__ofis = { cek, durumVer, veri, sahne, kamera, kontrol, ajanlar, isik, ofis, sec, birak, onAyarKonum, tweenBasla, renderer };

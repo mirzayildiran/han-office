@@ -151,6 +151,29 @@ export class Yerlesim {
 }
 
 // ---------- one worker ----------
+const KUPA_MALZ = new THREE.MeshStandardMaterial({ color: 0xd0652a, roughness: 0.35 });
+let zDoku = null;
+function zSpritelari() {
+  if (!zDoku) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const x = c.getContext('2d');
+    x.fillStyle = '#fff';
+    x.font = 'bold 52px ui-sans-serif, system-ui, sans-serif';
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillText('z', 32, 34);
+    zDoku = new THREE.CanvasTexture(c);
+    zDoku.colorSpace = THREE.SRGBColorSpace;
+  }
+  const g = new THREE.Group();
+  for (let i = 0; i < 3; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: zDoku, color: 0xfff1dc, transparent: true, depthWrite: false }));
+    g.add(s);
+  }
+  g.visible = false;
+  return g;
+}
 const yonVektor = (yaw) => new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
 const acıFark = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 
@@ -179,6 +202,25 @@ export class Ajan {
       a.clampWhenFinished = tek;
       this.eylem[ad] = a;
     }
+    // a mug in the right hand while drinking, and floating z's while asleep
+    // the drinking clips use different hands: standing -> left, seated -> right
+    model.sahne.updateMatrixWorld(true);
+    this.kupalar = [];
+    for (const [kemik, klip, sx] of [['LeftHand', 'kahve', -1], ['RightHand', 'kahve-oturarak', 1]]) {
+      const el = model.sahne.getObjectByName(kemik);
+      if (!el) continue;
+      const s = 1 / el.getWorldScale(new THREE.Vector3()).x;
+      const kupa = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.036, 0.1, 14), KUPA_MALZ);
+      kupa.scale.setScalar(s);
+      kupa.position.set(sx * 0.02 * s, 0.09 * s, 0.05 * s);
+      kupa.castShadow = true;
+      kupa.visible = false;
+      kupa.userData.klip = klip;
+      el.add(kupa);
+      this.kupalar.push(kupa);
+    }
+    this.zler = zSpritelari();
+    this.kok.add(this.zler);
     this.mixer.addEventListener('finished', (e) => {
       if (this.adim && this.adim.eylem === e.action) this.adimBitti();
     });
@@ -403,6 +445,19 @@ export class Ajan {
 
   guncelle(dt) {
     this.mixer.update(dt);
+    const klip = this.simdiki?.getClip().name;
+    for (const k of this.kupalar) k.visible = klip === k.userData.klip;
+    this.zler.visible = this.faz === 'yatiyor' && this.gorunur;
+    if (this.zler.visible) {
+      this.zSaat = (this.zSaat || 0) + dt;
+      const bas = this.kok.worldToLocal(this.kafa.getWorldPosition(new THREE.Vector3()));
+      this.zler.children.forEach((z, i) => {
+        const t = (this.zSaat * 0.35 + i / 3) % 1;
+        z.position.set(bas.x + t * 0.2, bas.y + 0.25 + t * 0.6, bas.z + t * 0.1);
+        z.material.opacity = Math.sin(t * Math.PI) * 0.9;
+        z.scale.setScalar(0.09 + t * 0.1);
+      });
+    }
     const a = this.adim;
     if (!a) return;
     if (a.tip === 'yuru') {

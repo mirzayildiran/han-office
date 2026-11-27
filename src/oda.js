@@ -636,7 +636,9 @@ export async function ofisKur(sahne, { mod }) {
   }
   molaYerleri.forEach((y, i) => {
     if (!y.ayakta) y.ayakta = y.capa.clone();
-    yerBagla(y, 'mola' + i, [y.tip === 'otur' && y.klip !== 'oturuyor' ? 'mola_y' : y.capa.x > 7 ? 'mola_k' : 'mola_y']);
+    // hook each spot to the closest break-room entry node
+    const en = ['k_mola', 'mola_y', 'mola_k'].sort((p, q) => D[p].distanceTo(y.ayakta) - D[q].distanceTo(y.ayakta))[0];
+    yerBagla(y, 'mola' + i, [en]);
   });
   yataklar.forEach((y, i) => yerBagla(y, 'y' + i, ['yurt_y']));
   // overflow standing spots in the corridor
