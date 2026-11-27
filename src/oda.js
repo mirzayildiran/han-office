@@ -13,9 +13,12 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { model } from './varliklar.js';
 import {
-  cam, metal, ahsap, zeminMalzemesi, kumas, isikli, ekranDokusu, rafLedMalzemesi, hali, tahtaDokusu, zaman, tebesir, waffleDokusu,
+  cam, metal, ahsap, zeminMalzemesi, kumas, isikli, ekranDokusu, rafLedMalzemesi, hali, tahtaDokusu, zaman, tebesir, waffleDokusu, karoDokusu,
 } from './malzeme.js';
 import { rastgele } from './veri.js';
+import {
+  kurumsalMalzemeler, ofisKoltugu, calismaMasasi, yoneticiMasasi, rafUnitesi, kanepe, mutfak, barTaburesi, panoEkrani, cita, saksiBoya,
+} from './kurumsal.js';
 
 export const OLCU = { XK: 1.4, XD: 11, ZP: -18, Z1: -12, Z2: -6, Z3: 0, H: 2.7, HP: 3.7, ZS: 2, ZF: 8, XM: 3.9 };
 const { XK, XD, ZP, Z1, Z2, Z3, H, HP, ZS, ZF, XM } = OLCU;
@@ -45,15 +48,17 @@ export async function ofisKur(sahne, { mod }) {
 
   // ---------- materials ----------
   const M = {
-    cerceve: metal(0x0e0c0b, 0.42),
+    cerceve: metal(0x33363b, 0.3),
     cam: cam(),
-    sicak: isikli(0xffb066, 3.2),
+    buzlu: new THREE.MeshStandardMaterial({ color: 0xf4f6f7, roughness: 0.6, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }),
+    led: isikli(0xfff1de, 2.4),
     ahsapKoyu: ahsap(0x5a3b28, [1, 0.5], 0.5),
     ahsapMasa: ahsap(0x7a5236, [1.2, 0.6], 0.45),
     siyah: new THREE.MeshStandardMaterial({ color: 0x121214, roughness: 0.45, metalness: 0.2 }),
-    duvar: zeminMalzemesi('grey_plaster', [3, 1.2], 0xcdb7a1),
-    beton: new THREE.MeshStandardMaterial({ color: 0x1c1714, roughness: 0.9 }),
+    duvar: zeminMalzemesi('grey_plaster', [3, 1.2], 0xe9e5df),
+    beton: new THREE.MeshStandardMaterial({ color: 0x1c1b1a, roughness: 0.9 }),
   };
+  const KM = kurumsalMalzemeler();
 
   // ---------- floors ----------
   const zemin = (x0, x1, z0, z1, mat) => {
@@ -65,11 +70,18 @@ export async function ofisKur(sahne, { mod }) {
     ofis.add(m);
     return m;
   };
-  const parke = (w, d) => zeminMalzemesi('herringbone_parquet', [w / 2.2, d / 2.2], 0x9a6a48, { roughness: 1, envMapIntensity: 0.45 });
-  zemin(-XD, -XK, ZP, Z2, parke(XD - XK, Z2 - ZP));
-  zemin(XK, XD, ZP, Z3, parke(XD - XK, Z3 - ZP));
-  zemin(-XD, -XK, Z2, Z3, zeminMalzemesi('concrete_floor_painted', [3, 2], 0x8a8078, { roughness: 0.7 }));
-  zemin(-XK, XK, ZP, Z3, zeminMalzemesi('laminate_floor_02', [1.2, 9], 0x8a5a3c, { roughness: 0.55 }));
+  // corporate floor: oak in the executive office and the lounge, carpet tiles in work rooms,
+  // polished stone in the corridor, raised access tiles in the server room
+  const hali2 = (w, d, renk) => zeminMalzemesi('fabric_pattern_05', [w / 1.2, d / 1.2], renk, { roughness: 1, envMapIntensity: 0.2 });
+  const mese = (w, d) => zeminMalzemesi('herringbone_parquet', [w / 2.2, d / 2.2], 0xd2ae86, { roughness: 0.9, envMapIntensity: 0.5 });
+  const W = XD - XK;
+  zemin(-XD, -XK, ZP, Z1, mese(W, 6));
+  zemin(-XD, -XK, Z1, Z2, hali2(W, 6, 0x6f747b));
+  zemin(XK, XD, ZP, Z1, hali2(W, 6, 0x787d83));
+  zemin(XK, XD, Z1, Z2, zeminMalzemesi('laminate_floor_02', [3, 2], 0xcfae88, { roughness: 0.6 }));
+  zemin(XK, XD, Z2, Z3, hali2(W, 6, 0x6a7077));
+  zemin(-XD, -XK, Z2, Z3, new THREE.MeshStandardMaterial({ map: karoDokusu(), color: 0xc9ccd0, roughness: 0.45, envMapIntensity: 0.6 }));
+  zemin(-XK, XK, ZP, Z3, new THREE.MeshStandardMaterial({ map: karoDokusu(XK * 2, Z3 - ZP), color: 0xf1ede6, roughness: 0.28, envMapIntensity: 0.8 }));
   // street in front of the office (sidewalk) and the three outside venues
   zemin(-XD, XD, Z3, ZS, zeminMalzemesi('concrete_floor_painted', [10, 1], 0x9a8f86, { roughness: 0.85 }));
   zemin(-XD, -XM - 0.3, ZS, ZF, zeminMalzemesi('laminate_floor_02', [3, 3], 0xb08a68, { roughness: 0.6 }));
@@ -93,23 +105,27 @@ export async function ofisKur(sahne, { mod }) {
     m.receiveShadow = true;
     ofis.add(m);
   };
-  haliKoy(hali({ zemin: '#c4582a', kenar: '#7d2f14', desen: '#f2c9a0', w: 256, h: 2048, runner: true }), 1.25, 15.6, 0, -9.2);
-  haliKoy(hali({ zemin: '#c4582a', kenar: '#7d2f14', desen: '#f2c9a0', w: 256, h: 180, runner: true }), 1.5, 0.9, 0, 0.6);
-  haliKoy(hali({}), 4.2, 3.0, -6.2, -14.6);
-  haliKoy(hali({ zemin: '#d8c6ae', kenar: '#9b7a5c', desen: '#b89878' }), 7.0, 2.6, 5.4, -15.2);
-  haliKoy(hali({ zemin: '#cdb89c', kenar: '#8f6d52' }), 4.6, 2.6, 6.2, -9.9);
-  haliKoy(hali({ zemin: '#bfa588', kenar: '#7a5a44' }), 8.4, 2.4, 6.2, -2.7);
-
+  const gri = { zemin: '#a3a5a8', kenar: '#64676c', desen: '#bfc1c4' };
+  haliKoy(hali(gri), 3.2, 2.4, -8.8, -16.0);
+  haliKoy(hali({ ...gri, zemin: '#9b9ea2' }), 4.2, 2.6, 6.2, -9.9);
+  
   // ---------- walls ----------
   for (const sx of [-1, 1]) {
     const d = kutu(0.3, HP, Z3 - ZP + 0.4, M.duvar);
     d.position.set(sx * (XD + 0.15), HP / 2, (Z3 + ZP) / 2);
     ofis.add(d);
-    // skirting
-    const s = kutu(0.04, 0.1, Z3 - ZP, M.ahsapKoyu);
-    s.position.set(sx * (XD - 0.02), 0.05, (Z3 + ZP) / 2);
+    // skirting + LED cove line at the top
+    const s = kutu(0.04, 0.08, Z3 - ZP, KM.antrasit);
+    s.position.set(sx * (XD - 0.02), 0.04, (Z3 + ZP) / 2);
     ofis.add(s);
+    const led = kutu(0.03, 0.03, Z3 - ZP, M.led);
+    led.castShadow = false;
+    led.position.set(sx * (XD - 0.02), HP - 0.12, (Z3 + ZP) / 2);
+    ofis.add(led);
   }
+  // oak acoustic slats behind the executive office and the lounge
+  ofis.add(cita(KM, -XD, -17.6, -12.4, HP - 0.3, 1));
+  ofis.add(cita(KM, XD, -11.6, -6.4, HP - 0.3, -1));
 
   // ---------- glass partitions ----------
   const cubuk = (x0, y0, z0, x1, y1, z1, k = 0.06) => {
@@ -125,9 +141,19 @@ export async function ofisKur(sahne, { mod }) {
     p.rotation.y = Math.abs(x1 - x0) > Math.abs(z1 - z0) ? 0 : PI / 2;
     p.renderOrder = 2;
     ofis.add(p);
+    if (bantli) {
+      // frosted manifestation band at eye level, as in real office glazing
+      const b = new THREE.Mesh(new THREE.PlaneGeometry(L, 0.26), M.buzlu);
+      b.position.set(p.position.x, 1.22, p.position.z);
+      b.rotation.y = p.rotation.y;
+      b.renderOrder = 3;
+      ofis.add(b);
+    }
   };
+  let bantli = true;
   // wall from a to b (axis aligned), with optional door gap [g0,g1] along its length
-  const bolme = (x0, z0, x1, z1, { kapi = null, h = H, aralik = 1.5, sutunlar = true } = {}) => {
+  const bolme = (x0, z0, x1, z1, { kapi = null, h = H, aralik = 3.0, sutunlar = true, bant = true } = {}) => {
+    bantli = bant;
     const xEks = Math.abs(x1 - x0) > Math.abs(z1 - z0);
     const a0 = xEks ? x0 : z0, a1 = xEks ? x1 : z1;
     const nokta = (a) => (xEks ? [a, z0] : [x0, a]);
@@ -136,14 +162,14 @@ export async function ofisKur(sahne, { mod }) {
       if (Math.abs(p1 - p0) < 0.05) continue;
       const [ax, az] = nokta(p0), [bx, bz] = nokta(p1);
       camPanel(ax, az, bx, bz, 0.06, h - 0.04);
-      cubuk(ax, h, az, bx, h, bz, 0.07); // top rail
-      cubuk(ax, 0.03, az, bx, 0.03, bz, 0.07); // bottom rail
+      cubuk(ax, h, az, bx, h, bz, 0.05); // top rail
+      cubuk(ax, 0.03, az, bx, 0.03, bz, 0.05); // bottom rail
       if (sutunlar) {
         const n = Math.max(1, Math.round(Math.abs(p1 - p0) / aralik));
         for (let i = 0; i <= n; i++) {
           const a = p0 + ((p1 - p0) * i) / n;
           const [cx, cz] = nokta(a);
-          cubuk(cx, 0, cz, cx, h, cz, 0.06);
+          cubuk(cx, 0, cz, cx, h, cz, 0.04);
         }
       }
     }
@@ -160,10 +186,10 @@ export async function ofisKur(sahne, { mod }) {
     bolme(x, Z1, x, Z2, { kapi: kapiZ.orta });
     bolme(x, Z2, x, Z3, { kapi: kapiZ.on });
     // between rows
-    bolme(sx * XK, Z1, sx * XD, Z1, { aralik: 1.6 });
-    bolme(sx * XK, Z2, sx * XD, Z2, { aralik: 1.6 });
+    bolme(sx * XK, Z1, sx * XD, Z1);
+    bolme(sx * XK, Z2, sx * XD, Z2);
     // front facade
-    bolme(sx * XD, Z3, sx * 0.95, Z3, { aralik: 1.6, h: H });
+    bolme(sx * XD, Z3, sx * 0.95, Z3, { aralik: 1.6, h: H, bant: false });
   }
   // front double door
   const kapiKanatlari = [];
@@ -177,7 +203,7 @@ export async function ofisKur(sahne, { mod }) {
     const ck = (w, h, x, y) => { const m = kutu(w, h, 0.05, M.cerceve); m.position.set(x, y, 0); kanat.add(m); };
     ck(0.95, 0.07, -sx * 0.475, 2.25); ck(0.95, 0.07, -sx * 0.475, 0.05);
     ck(0.06, 2.3, -sx * 0.03, 1.15); ck(0.06, 2.3, -sx * 0.92, 1.15);
-    const tut = kutu(0.03, 0.5, 0.06, metal(0xc9a46a, 0.3)); tut.position.set(-sx * 0.85, 1.1, 0.05); kanat.add(tut);
+    const tut = kutu(0.03, 0.9, 0.06, KM.krom); tut.position.set(-sx * 0.85, 1.1, 0.05); kanat.add(tut);
     piv.add(kanat);
     ofis.add(piv);
     kapiKanatlari.push({ piv, sx, aci: 0 });
@@ -203,34 +229,20 @@ export async function ofisKur(sahne, { mod }) {
   ofis.add(maske);
   for (let i = 0; i <= 6; i++) {
     const x = -XD + (i * XD * 2) / 6;
-    cubuk(x, 0, ZP, x, HP, ZP, 0.12);
+    cubuk(x, 0, ZP, x, HP, ZP, 0.07);
   }
-  cubuk(-XD, HP, ZP, XD, HP, ZP, 0.16);
-  cubuk(-XD, 0.04, ZP, XD, 0.04, ZP, 0.1);
-  cubuk(-XD, 0.75, ZP + 0.02, XD, 0.75, ZP + 0.02, 0.04); // thin transom
+  for (let i = 0; i < 12; i++) {
+    const x = -XD + ((i + 0.5) * XD * 2) / 12;
+    cubuk(x, 0, ZP, x, HP, ZP, 0.03);
+  }
+  cubuk(-XD, HP, ZP, XD, HP, ZP, 0.22);
+  cubuk(-XD, 0.04, ZP, XD, 0.04, ZP, 0.08);
 
   // ---------- small helpers for furniture ----------
   const ekle = (o) => (ofis.add(o), o);
-  const bitki = async (tur, x, z, s = 1, ry = r() * PI * 2, y = 0) => ekle(koy(await model(tur), x, y, z, ry, s));
-
-  // wall sconce (emissive, bloom does the rest)
-  const aplik = (x, y, z, yon) => {
-    const g = new THREE.Group();
-    const govde = kutu(0.1, 0.26, 0.08, M.cerceve);
-    g.add(govde);
-    const isik = kutu(0.07, 0.2, 0.05, M.sicak);
-    isik.castShadow = false;
-    isik.position.z = 0.04;
-    g.add(isik);
-    g.position.set(x, y, z);
-    g.rotation.y = yon;
-    ofis.add(g);
-  };
-  for (const z of [-15.8, -9.8, -3.8]) {
-    aplik(-XK + 0.06, 1.85, z, PI / 2);
-    aplik(XK - 0.06, 1.85, z, -PI / 2);
-  }
-  for (const z of [-15, -9, -3]) for (const sx of [-1, 1]) aplik(sx * (XD - 0.03), 2.25, z, -sx * PI / 2);
+  let saksiSira = 0;
+  const bitki = async (tur, x, z, s = 1, ry = r() * PI * 2, y = 0) =>
+    ekle(koy(saksiBoya(await model(tur), saksiSira++ % 3 === 2 ? 0x34373c : 0xe7e4df), x, y, z, ry, s));
 
   // monitor + keyboard + mug, returns screen material for on/off
   const ekranlar = [];
@@ -301,105 +313,84 @@ export async function ofisKur(sahne, { mod }) {
     const g = new THREE.Group();
     koy(g, x, 0, z, yon);
     ofis.add(g);
-    const m = masa(yonetici ? 2.1 : 1.7, yonetici ? 1.0 : 0.85, yonetici);
-    m.position.z = 0;
-    g.add(m);
-    let ekranM = null;
-    if (laptop) {
+    let ekran = [];
+    if (yonetici) {
+      g.add(yoneticiMasasi(KM));
       const lp = await model('classic_laptop');
       koy(lp, -0.1, 0.77, -0.05, PI, 0.95);
       g.add(lp);
-      ekranM = null;
-    } else {
-      ekranM = monitor(g, -0.05, 0.12, PI, i);
-      ekranM.userData.grup.position.y = 0.77;
-      ekranM.userData.sahne = true;
-      const kl = kutu(0.44, 0.02, 0.14, new THREE.MeshStandardMaterial({ color: 0x2b2b2e, roughness: 0.6 }), 0.005);
-      kl.position.set(-0.05, 0.78, -0.2);
-      g.add(kl);
-      const fare = kutu(0.06, 0.02, 0.1, M.siyah, 0.008);
-      fare.position.set(0.28, 0.78, -0.2);
-      g.add(fare);
-      // phone on stand
-      const tel = kutu(0.075, 0.15, 0.01, M.siyah, 0.006);
-      tel.position.set(0.42, 0.86, 0.02);
-      tel.rotation.x = -0.25;
-      tel.rotation.y = PI;
-      g.add(tel);
-    }
-    kupa(g, -0.52, 0.77, -0.15);
-    if (r() < 0.6) {
-      const k = await model('stationery_supplies');
-      koy(k, 0.55, 0.77, 0.12, PI + 0.3);
-      g.add(k);
-    }
-    if (yonetici) {
       const kitap = await model('book_encyclopedia_set_01');
       koy(kitap, -0.95, 0.77, 0.25, PI / 2 + 0.1, 0.85);
       g.add(kitap);
       const not = await model('office_notepads');
       koy(not, 0.35, 0.77, -0.05, 0.2, 0.55);
       g.add(not);
+    } else {
+      const m = calismaMasasi(KM, i);
+      g.add(m.grup);
+      ekran = m.ekranlar;
+    }
+    kupa(g, -0.6, 0.75, -0.15, r() < 0.5 ? 0xf1efea : 0x24395a);
+    if (r() < 0.4) {
+      const k = await model('stationery_supplies');
+      koy(k, 0.62, 0.75, 0.1, PI + 0.3, 0.9);
+      g.add(k);
     }
     if (lamba) {
       const l = await model('desk_lamp_arm_01');
       koy(l, 0.65, 0.77, 0.2, PI + 0.6, 0.85);
       g.add(l);
-      const p = new THREE.PointLight(0xffa64d, 6, 3.6, 2);
+      const p = new THREE.PointLight(0xffd2a0, 4, 3.2, 2);
       p.position.set(0.45, 1.3, -0.05);
       g.add(p);
       isiklar.masa.push(p);
     }
-    // chair behind the worker
-    const s = sandalyeModel.clone(true);
-    koy(s, 0, 0, -0.84, 0, 0.86);
+    // ergonomic chair under the seated worker
+    const s = ofisKoltugu(KM);
+    koy(s, 0, 0, -0.93, 0);
     g.add(s);
     // seat anchor (hips over the seat, character root on the floor)
     const ileri = new THREE.Vector3(Math.sin(yon), 0, Math.cos(yon));
     const capa = new THREE.Vector3(x, 0, z).addScaledVector(ileri, -0.96);
-    masalar.push({ oda, capa, yon, ekran: ekranM, sandalye: s, ayakta: capa.clone().addScaledVector(ileri, 0.45) });
+    masalar.push({ oda, capa, yon, ekran, sandalye: s, ayakta: capa.clone().addScaledVector(ileri, 0.45) });
     return g;
   };
 
   // Şef odası
   await isMasasi({ oda: 'sef', x: -6.2, z: -14.3, yon: 0, i: 0, lamba: true, yonetici: true, laptop: true });
   // iOS: three desks, workers face the corridor (+x)
-  for (const [i, x] of [-3.0, -5.8, -8.6].entries()) await isMasasi({ oda: 'ios', x, z: -9.4, yon: PI / 2, i: i + 1, lamba: i < 2 });
+  for (const [i, x] of [-3.0, -5.8, -8.6].entries()) await isMasasi({ oda: 'ios', x, z: -9.4, yon: PI / 2, i: i + 1 });
   // Sunucu: three desks in front of the racks
-  for (const [i, x] of [-3.0, -5.8, -8.6].entries()) await isMasasi({ oda: 'sunucu', x, z: -2.5, yon: PI / 2, i: i + 2, lamba: i === 0 });
+  for (const [i, x] of [-3.0, -5.8, -8.6].entries()) await isMasasi({ oda: 'sunucu', x, z: -2.5, yon: PI / 2, i: i + 2 });
   // Firebase / İçerik: four desks facing the corridor (-x)
-  for (const [i, x] of [2.55, 5.05, 7.55].entries()) await isMasasi({ oda: 'firebase', x, z: -2.7, yon: -PI / 2, i: i + 3, lamba: i !== 1 });
+  for (const [i, x] of [2.55, 5.05, 7.55].entries()) await isMasasi({ oda: 'firebase', x, z: -2.7, yon: -PI / 2, i: i + 3 });
   // İçerik / inceleme (back right, by the window)
-  for (const [i, x] of [2.55, 5.05, 7.55].entries()) await isMasasi({ oda: 'icerik', x, z: -15.2, yon: -PI / 2, i: i + 6, lamba: i !== 1 });
+  for (const [i, x] of [2.55, 5.05, 7.55].entries()) await isMasasi({ oda: 'icerik', x, z: -15.2, yon: -PI / 2, i: i + 6 });
 
   // ---------- Şef odası dressing ----------
-  ekle(koy(await model('wooden_bookshelf_worn'), -10.55, 0, -15.2, PI / 2));
-  ekle(koy(await model('wooden_bookshelf_worn'), -10.55, 0, -13.7, PI / 2));
-  for (const [z, y] of [[-15.2, 0.47], [-15.2, 1.32], [-13.7, 0.9], [-13.7, 1.73]]) {
-    ekle(koy(await model('book_encyclopedia_set_01'), -10.5, y, z + 0.28, PI / 2 + PI, 0.95));
-  }
-  const tahta = new THREE.Group();
-  const tahtaYuz = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.95), new THREE.MeshStandardMaterial({ map: tahtaDokusu(), roughness: 0.4 }));
-  tahtaYuz.position.set(0, 1.45, 0.02);
-  tahta.add(tahtaYuz);
-  const tc = kutu(1.56, 1.01, 0.03, M.cerceve);
-  tc.position.y = 1.45;
-  tahta.add(tc);
+  ekle(koy(rafUnitesi(KM, 1.7, 2.1, 5), -10.75, 0, -14.0, PI / 2));
+  // freestanding display with a live-looking dashboard
+  const pano = new THREE.Group();
+  const ekranP = panoEkrani(1.7);
+  ekranP.position.y = 1.45;
+  pano.add(ekranP);
   for (const sx of [-1, 1]) {
-    const ayak = kutu(0.04, 1.95, 0.04, M.cerceve);
-    ayak.position.set(sx * 0.72, 0.97, -0.05);
-    tahta.add(ayak);
-    const tek = kutu(0.04, 0.04, 0.6, M.cerceve);
-    tek.position.set(sx * 0.72, 0.03, -0.05);
-    tahta.add(tek);
+    const ayak = kutu(0.05, 1.9, 0.05, KM.celik);
+    ayak.position.set(sx * 0.6, 0.95, -0.06);
+    pano.add(ayak);
+    const tek = kutu(0.06, 0.04, 0.6, KM.celik);
+    tek.position.set(sx * 0.6, 0.02, -0.06);
+    pano.add(tek);
   }
-  ekle(koy(tahta, -3.0, 0, -15.9, -0.35));
-  ekle(koy(await model('drawer_cabinet'), -9.0, 0, -17.45, 0, 0.8));
-  ekle(koy(await model('ceramic_vase_01'), -9.0, 1.5, -17.45, 0));
-  await bitki('potted_plant_01', -10.4, -17.3, 1.1);
-  await bitki('potted_plant_01', -2.1, -17.3, 1.0);
+  ekle(koy(pano, -3.1, 0, -16.2, -0.4));
+  // lounge corner by the window
+  ekle(koy(await model('mid_century_lounge_chair'), -9.6, 0, -16.6, 0.6));
+  ekle(koy(await model('mid_century_lounge_chair'), -8.0, 0, -16.7, -0.5));
+  ekle(koy(await model('side_table_01'), -8.8, 0, -17.2, 0, 0.9));
+  ekle(koy(await model('ceramic_vase_01'), -8.8, 0.5, -17.2, 0, 0.8));
+  await bitki('potted_plant_01', -10.5, -17.4, 1.15);
+  await bitki('potted_plant_01', -2.0, -17.4, 1.05);
   await bitki('potted_plant_02', -2.1, -12.6, 0.9);
-  ekle(koy(await model('wall_clock'), -10.84, 2.5, -14.45, PI / 2, 1.2));
 
   // ---------- iOS dressing ----------
   await bitki('potted_plant_01', -10.4, -11.4, 1.0);
@@ -430,45 +421,39 @@ export async function ofisKur(sahne, { mod }) {
   izgara.position.set(-8.65, 0.006, -4.0);
   ofis.add(izgara);
   ekle(koy(await model('steel_frame_shelves_01'), -10.6, 0, -1.4, PI / 2, 0.1));
-  const sandik = kutu(0.7, 0.45, 0.45, new THREE.MeshStandardMaterial({ color: 0xc8621f, roughness: 0.5, metalness: 0.2 }), 0.02);
+  const sandik = kutu(0.7, 0.45, 0.45, KM.antrasit, 0.02);
   sandik.position.set(-4.6, 0.225, -4.9);
   ofis.add(sandik);
   await bitki('potted_plant_01', -2.0, -5.5, 0.95);
   await bitki('potted_plant_02', -2.0, -0.5, 0.8);
-  const sunucuIsik = new THREE.PointLight(0x5fe3a0, 3, 4, 2);
+  const sunucuIsik = new THREE.PointLight(0x6fd3ff, 4, 5, 2);
   sunucuIsik.position.set(-8.6, 1.4, -3.6);
   ofis.add(sunucuIsik);
 
   // ---------- Firebase dressing ----------
-  ekle(koy(await model('drawer_cabinet'), 10.55, 0, -4.6, -PI / 2, 0.8));
-  await bitki('potted_plant_04', 10.55, -4.6, 1.4, 0, 1.5);
+  ekle(koy(rafUnitesi(KM, 1.6, 1.2, 9), 10.75, 0, -4.4, -PI / 2));
+  await bitki('potted_plant_04', 10.6, -3.9, 1.4, 0, 1.22);
   await bitki('potted_plant_01', 10.4, -0.6, 1.0);
   await bitki('potted_plant_02', 2.0, -5.5, 0.85);
 
   // ---------- Mola odası ----------
   const molaYerleri = [];
-  const deri = new THREE.MeshStandardMaterial({ color: 0x9a4a22, roughness: 0.48, metalness: 0.0 });
-  const kanepe = await model('sofa_02');
-  kanepe.traverse((o) => { if (o.isMesh) o.material = deri; });
-  ekle(koy(kanepe, 6.2, 0, -11.35, 0, 1.3));
-  const yastik = await model('throw_pillows_01');
-  // split the pillow pair to the two ends of the sofa so seated people don't clip them
-  for (const [ad, x, ry] of [['throw_pillows_01_pillow01', 5.15, 0.5], ['throw_pillows_01_pillow02', 7.25, -0.5]]) {
-    const p = yastik.getObjectByName(ad);
-    if (!p) continue;
-    const g = new THREE.Group();
-    p.position.set(0, 0, 0);
-    g.add(p);
-    ekle(koy(g, x, 0.45, -11.45, ry, 1.1));
-  }
-  ekle(koy(await model('modern_coffee_table_01'), 6.2, 0, -9.65, PI / 2, 1.2));
-  await bitki('potted_plant_04', 6.2, -9.65, 1.6, 0.5, 0.47);
+  ekle(koy(kanepe(KM, 2.3, KM.gri), 6.2, 0, -11.3, 0));
+  ekle(koy(await model('modern_coffee_table_01'), 6.2, 0, -9.75, PI / 2, 1.2));
+  await bitki('potted_plant_04', 6.2, -9.75, 1.6, 0.5, 0.47);
   ekle(koy(await model('mid_century_lounge_chair'), 3.0, 0, -10.6, 0.9));
-  ekle(koy(await model('CoffeeCart_01'), 10.35, 0, -9.1, -PI / 2, 1.0));
-  ekle(koy(await model('side_table_01'), 2.4, 0, -11.4, 0));
-  ekle(koy(await model('television_02'), 2.4, 0.55, -11.4, 0.7));
-  ekle(koy(await model('wall_clock'), 10.84, 2.35, -9.0, -PI / 2, 1.3));
-  await bitki('potted_plant_01', 10.4, -11.4, 1.0);
+  ekle(koy(mutfak(KM, 3.0), 10.55, 0, -9.6, -PI / 2));
+  // high table with stools
+  const ada = new THREE.Group();
+  const adaUst = kutu(1.8, 0.05, 0.7, KM.mese, 0.01);
+  adaUst.position.y = 1.03;
+  ada.add(adaUst);
+  const adaGovde = kutu(1.6, 1.0, 0.5, KM.beyaz, 0.01);
+  adaGovde.position.y = 0.5;
+  ada.add(adaGovde);
+  ekle(koy(ada, 7.4, 0, -7.6));
+  for (const dx of [-0.55, 0.05, 0.6]) ekle(koy(barTaburesi(KM), 7.4 + dx, 0, -7.0));
+  await bitki('potted_plant_01', 10.4, -11.5, 1.0);
   await bitki('potted_plant_01', 4.0, -11.5, 0.9);
   await bitki('potted_plant_02', 2.0, -6.6, 0.8);
   // water cooler
@@ -479,16 +464,10 @@ export async function ofisKur(sahne, { mod }) {
   const sise = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.45, 20), new THREE.MeshPhysicalMaterial({ color: 0x6fb6e6, roughness: 0.1, transparent: true, opacity: 0.55 }));
   sise.position.y = 1.25;
   sebil.add(sise);
-  ekle(koy(sebil, 10.5, 0, -6.6));
-  const molaLamba = await model('modern_ceiling_lamp_01');
-  ekle(koy(molaLamba, 6.2, 2.1, -9.7, 0, 1.0));
-  const ml = new THREE.PointLight(0xffa860, 9, 6, 2);
-  ml.position.set(6.2, 2.2, -9.7);
-  ofis.add(ml);
-  isiklar.masa.push(ml);
+  ekle(koy(sebil, 10.5, -0, -6.6));
   // seats on the sofa (facing +z) + lounge chair; standing spots near coffee
   for (const dx of [-0.55, 0.05, 0.62]) {
-    const capa = new THREE.Vector3(6.2 + dx, 0, -11.05);
+    const capa = new THREE.Vector3(6.2 + dx, 0, -11.0);
     molaYerleri.push({ tip: 'otur', klip: 'kahve-oturarak', capa, yon: 0, ayakta: capa.clone().add(new THREE.Vector3(0, 0, 0.45)), yukseklik: 0.0 });
   }
   {
@@ -496,21 +475,25 @@ export async function ofisKur(sahne, { mod }) {
     const capa = new THREE.Vector3(3.0, 0, -10.6).add(new THREE.Vector3(Math.sin(yon), 0, Math.cos(yon)).multiplyScalar(-0.05));
     molaYerleri.push({ tip: 'otur', klip: 'oturuyor', capa, yon, ayakta: capa.clone().add(new THREE.Vector3(Math.sin(yon), 0, Math.cos(yon)).multiplyScalar(0.45)), yukseklik: -0.05 });
   }
-  molaYerleri.push({ tip: 'ayakta', klip: 'kahve', capa: new THREE.Vector3(9.0, 0, -8.1), yon: -0.7 });
-  molaYerleri.push({ tip: 'ayakta', klip: 'kahve', capa: new THREE.Vector3(8.7, 0, -10.4), yon: -1.2 });
+  molaYerleri.push({ tip: 'ayakta', klip: 'kahve', capa: new THREE.Vector3(8.8, 0, -8.4), yon: -0.9 });
+  molaYerleri.push({ tip: 'ayakta', klip: 'kahve', capa: new THREE.Vector3(9.4, 0, -10.6), yon: -1.3 });
   molaYerleri.push({ tip: 'ayakta', klip: 'bekliyor', capa: new THREE.Vector3(9.7, 0, -6.9), yon: -2.4 });
   molaYerleri.push({ tip: 'ayakta', klip: 'kahve', capa: new THREE.Vector3(4.2, 0, -7.4), yon: 0.5 });
 
   // ---------- İçerik odası dressing ----------
-  ekle(koy(await model('wooden_bookshelf_worn'), 10.55, 0, -16.4, -PI / 2));
-  ekle(koy(await model('wooden_bookshelf_worn'), 10.55, 0, -14.9, -PI / 2));
-  for (const [z, y] of [[-16.4, 0.47], [-16.4, 1.32], [-14.9, 0.9], [-14.9, 1.73]]) {
-    ekle(koy(await model('book_encyclopedia_set_01'), 10.5, y, z - 0.28, -PI / 2, 0.95));
-  }
+  ekle(koy(rafUnitesi(KM, 1.7, 2.1, 11), 10.75, 0, -16.2, -PI / 2));
+  ekle(koy(rafUnitesi(KM, 1.7, 2.1, 13), 10.75, 0, -14.3, -PI / 2));
   await bitki('potted_plant_01', 10.4, -12.6, 0.95);
   await bitki('potted_plant_02', 2.0, -12.6, 0.8);
   await bitki('potted_plant_01', 9.2, -17.4, 1.05);
-  ekle(koy(await model('ceramic_vase_01'), 10.55, 2.06, -16.4, 0));
+
+  // ---------- room fills ----------
+  for (const [x, z, guc] of [[-6.2, -15, 9], [-6.2, -9, 10], [-6.2, -3, 8], [6.2, -15, 10], [6.2, -9, 9], [6.2, -3, 10], [0, -12, 6], [0, -4, 6]]) {
+    const p = new THREE.PointLight(0xfff0dc, guc, 9, 2);
+    p.position.set(x, 2.9, z);
+    ofis.add(p);
+    isiklar.masa.push(p);
+  }
 
   // ---------- the street: KYK dorm, coffee shop, waffle café (outside the office) ----------
   const yataklar = [];
@@ -697,8 +680,8 @@ export async function ofisKur(sahne, { mod }) {
 
   // ---------- corridor plants (both sides, like a promenade) ----------
   for (const z of [-15.0, -8.6, -2.6]) {
-    await bitki('potted_plant_02', -1.0, z, 0.75);
-    await bitki('potted_plant_02', 1.0, z - 1.1, 0.75);
+    await bitki('potted_plant_01', -1.05, z, 0.85);
+    await bitki('potted_plant_01', 1.05, z - 1.1, 0.85);
   }
   await bitki('potted_plant_01', -1.2, 1.4, 0.9);
   await bitki('potted_plant_01', 1.2, 1.4, 0.9);

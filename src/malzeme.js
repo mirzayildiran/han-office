@@ -295,3 +295,24 @@ export function waffleDokusu() {
     for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) ctx.fillRect(4 + i * 15, 4 + j * 15, 11, 11);
   });
 }
+
+// raised access floor tiles (60 cm grid, a few perforated)
+export function karoDokusu(w = 9.6, d = 6) {
+  const t = tuval(512, 512, (ctx, w) => {
+    ctx.fillStyle = '#d6d8db';
+    ctx.fillRect(0, 0, w, w);
+    const n = 4, k = w / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      if ((i + j * 3) % 5 === 0) {
+        ctx.fillStyle = '#b9bcc0';
+        for (let a = 0; a < 10; a++) for (let b = 0; b < 10; b++) ctx.fillRect(i * k + 12 + a * 10.5, j * k + 12 + b * 10.5, 4, 4);
+      }
+      ctx.strokeStyle = '#9fa3a8';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(i * k + 1.5, j * k + 1.5, k - 3, k - 3);
+    }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(w / 2.4, d / 2.4);
+  return t;
+}

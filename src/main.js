@@ -276,11 +276,11 @@ function kare(simdi) {
   for (const a of ajanlar.values()) a.guncelle(dt);
   ofis.guncelle(dt, ajanlar.values());
   // screens on only while someone types at them
-  for (const m of ofis.masalar) if (m.ekran) m.ekran.emissiveIntensity = 0.12;
+  for (const m of ofis.masalar) for (const e of m.ekran || []) e.emissiveIntensity = 0.1;
   for (const a of ajanlar.values()) {
     if (a.yer?.tur === 'masa' && a.faz === 'oturuyor' && a.veri?.durum === 'calis') {
       const m = ofis.masalar[a.yer.i];
-      if (m?.ekran) m.ekran.emissiveIntensity = 1.0;
+      for (const e of m?.ekran || []) e.emissiveIntensity = 1.0;
     }
   }
 
