@@ -1,0 +1,15 @@
+node_modules/
+dist/
+varlik
+referans
+BRIF.md
+NOTLAR.md
+ekran/
+public/varlik/
+*.fbx
+*.glb
+*.gltf
+*.hdr
+*.ktx2
+.env*
+.DS_Store
