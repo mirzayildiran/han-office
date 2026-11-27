@@ -14,10 +14,16 @@ Named after the old work *hans* of Istanbul; the view outside is a sunset over t
 ```sh
 npm install
 npm run varlik:indir      # downloads the CC0 Poly Haven models, textures and HDRI
-# Mixamo: download the characters and animations listed in scripts/donustur.mjs into varlik/mixamo/
+# Mixamo: download the files listed below into varlik/mixamo/
 npm run varlik:donustur   # converts FBX to compressed GLB under public/varlik/
 npm run dev
 ```
+
+Mixamo files (FBX Binary, 30 fps). Characters *with skin*, T-pose, one per worker id
+(e.g. `sef.fbx`, `ios.fbx`, `sol.fbx` …; we used Remy, James, Louise, Megan, Kate, Leonard, Adam, Jody).
+Animations *without skin*: `yaziyor` Typing, `yazmaya-basla` Sit To Type, `otur` Stand To Sit, `kalk` Sit To Stand,
+`oturuyor` Sitting Idle, `yuruyor` Walking (In Place), `kahve` Drinking, `kahve-oturarak` Sitting Drinking,
+`uyuyor` Sleeping Idle, `bekliyor` Breathing Idle, `sevinc` Sitting Victory.
 
 With no live data source the office runs in demo mode using `public/ornek-durum.json`.
 
