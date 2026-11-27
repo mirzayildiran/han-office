@@ -25,6 +25,7 @@ export const varMi = (tur, ad) => (manifest[tur] || []).includes(ad);
 export function onYukle() {
   for (const ad of manifest.modeller) gltf(`model/${ad}.glb`);
   for (const ad of manifest.animasyonlar) gltf(`anim/${ad}.glb`);
+  for (const ad of manifest.karakterler) gltf(`karakter/${ad}.glb`);
 }
 
 const modelOnbellek = new Map();

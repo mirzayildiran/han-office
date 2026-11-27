@@ -45,7 +45,11 @@ export async function isikKur({ renderer, sahne, kamera, ofisVerisi }) {
 
   // skyline backdrop: vertical plane behind the window, sized from the default view so the
   // window always frames sky + domes + water (see README: it is a painted matte, not geometry)
-  const arkaPlan = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ fog: false }));
+  // drawn only where the window mask wrote stencil=1, so it is never seen around the building
+  const arkaPlan = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshBasicMaterial({ fog: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc }),
+  );
   arkaPlan.renderOrder = -1;
   sahne.add(arkaPlan);
   const dokular = {};
@@ -97,7 +101,7 @@ export async function isikKur({ renderer, sahne, kamera, ofisVerisi }) {
   }
 
   // ---------- post ----------
-  const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: 0 });
+  const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: 0, stencilBuffer: true });
   composer.addPass(new RenderPass(sahne, kamera));
   const ao = new N8AOPostPass(sahne, kamera, 1, 1);
   Object.assign(ao.configuration, {

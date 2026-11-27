@@ -27,7 +27,7 @@ const kamera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.3, 30
 
 // ---------- camera presets + limited orbit ----------
 const ON_AYAR = {
-  genel: { hedef: [0, 0.4, -8.4], uzaklik: 36, kutup: 0.92, aci: 0 },
+  genel: { hedef: [0, 0.2, -8.6], uzaklik: 30.5, kutup: 0.84, aci: 0 },
   yakin: { hedef: [-5.6, 0.9, -9.2], uzaklik: 10.5, kutup: 0.95, aci: 0.42 },
   yakin2: { hedef: [5.6, 0.7, -9.6], uzaklik: 11, kutup: 0.92, aci: -0.4 },
 };
@@ -330,4 +330,10 @@ function kare(simdi) {
 requestAnimationFrame(kare);
 
 // debug handle for screenshots / measurements
-window.__ofis = { sahne, kamera, kontrol, ajanlar, isik, ofis, sec, birak, onAyarKonum, tweenBasla, renderer };
+async function cek(ad) {
+  isik.composer.render(0);
+  const blob = await new Promise((ok) => tuval.toBlob(ok, 'image/png'));
+  await fetch('/__ekran?ad=' + encodeURIComponent(ad), { method: 'POST', body: blob });
+  return blob.size;
+}
+window.__ofis = { cek, sahne, kamera, kontrol, ajanlar, isik, ofis, sec, birak, onAyarKonum, tweenBasla, renderer };

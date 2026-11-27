@@ -38,6 +38,33 @@ function klipHazirla(ad, { klip, hipsY }) {
   return { klip: k, hipsY, son };
 }
 
+// rotate a whole clip about Y so its first-frame hips heading matches a reference clip
+function hipsYaw(klip) {
+  const t = klip.tracks.find((x) => x.name === 'Hips.quaternion');
+  if (!t) return 0;
+  const q = new THREE.Quaternion().fromArray(t.values, 0);
+  const f = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
+  return Math.atan2(f.x, f.z);
+}
+function yonHizala(hedef, referans) {
+  const fark = hipsYaw(referans.klip) - hipsYaw(hedef.klip);
+  if (Math.abs(fark) < 0.2) return;
+  const r = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), fark);
+  const q = new THREE.Quaternion();
+  for (const t of hedef.klip.tracks) {
+    if (t.name === 'Hips.quaternion') {
+      for (let i = 0; i < t.values.length; i += 4) {
+        q.fromArray(t.values, i).premultiply(r).toArray(t.values, i);
+      }
+    } else if (t.name === 'Hips.position') {
+      const v = new THREE.Vector3();
+      for (let i = 0; i < t.values.length; i += 3) {
+        v.fromArray(t.values, i).applyAxisAngle(new THREE.Vector3(0, 1, 0), fark).toArray(t.values, i);
+      }
+    }
+  }
+}
+
 function karakterKlibi(temel, oran) {
   const k = temel.klip.clone();
   const kalca = k.tracks.find((t) => t.name === 'Hips.position');
@@ -53,12 +80,12 @@ export class Kutuphane {
     const ham = await animasyonlar();
     this.klipler = {};
     for (const [ad, v] of Object.entries(ham)) this.klipler[ad] = klipHazirla(ad, v);
-    this.kaynak = {};
+    const ref = this.klipler.oturuyor;
+    if (ref) for (const ad of ['kahve-oturarak', 'yaziyor', 'sevinc']) if (this.klipler[ad]) yonHizala(this.klipler[ad], ref);
   }
 
   async karakter(ad) {
-    if (!this.kaynak[ad]) this.kaynak[ad] = gltf(`karakter/${ad}.glb`);
-    const g = await this.kaynak[ad];
+    const g = await gltf(`karakter/${ad}.glb`);
     const sahne = iskeletKlonla(g.scene);
     sahne.traverse((o) => {
       if (o.isMesh) {
@@ -262,8 +289,9 @@ export class Ajan {
 
   yatir(yer, gecis = 0.6) {
     this.kok.position.copy(yer.capa);
-    this.kok.rotation.y = PI;
+    this.kok.rotation.y = -PI / 2; // the clip lies on its side; head ends up on the pillow
     this.faz = 'yatiyor';
+    yer.ortu?.(true);
     this.oyna('uyuyor', gecis);
   }
 
@@ -301,6 +329,7 @@ export class Ajan {
       }
       case 'yataktanKalk': {
         const p = a.yer?.ayakta || this.kok.position.clone().add(new THREE.Vector3(0, 0, 1.6));
+        a.yer?.ortu?.(false);
         this.kok.position.set(p.x, 0, p.z);
         this.kok.rotation.y = 0;
         this.faz = 'ayakta';

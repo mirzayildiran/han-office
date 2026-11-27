@@ -25,12 +25,31 @@ function durumServisi(dosya) {
   };
 }
 
+// Dev only: POST /__ekran?ad=name saves a PNG screenshot into ekran/ (gitignored) for visual reviews.
+function ekranKaydet() {
+  return {
+    name: 'ekran-kaydet',
+    configureServer(server) {
+      server.middlewares.use('/__ekran', (req, res) => {
+        const ad = (new URL(req.url, 'http://x').searchParams.get('ad') || 'ekran').replace(/[^a-z0-9_-]/gi, '');
+        const parcalar = [];
+        req.on('data', (p) => parcalar.push(p));
+        req.on('end', () => {
+          fs.mkdirSync('ekran', { recursive: true });
+          fs.writeFileSync(path.join('ekran', ad + '.png'), Buffer.concat(parcalar));
+          res.end('ok');
+        });
+      });
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const dosya = env.DURUM_DOSYASI ? path.resolve(env.DURUM_DOSYASI) : '';
   return {
     base: './',
-    plugins: [durumServisi(dosya)],
+    plugins: [durumServisi(dosya), ekranKaydet()],
     define: {
       __DEV_DURUM__: JSON.stringify(mode === 'development' && dosya ? '/durum.js' : ''),
     },

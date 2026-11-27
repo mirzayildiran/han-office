@@ -65,7 +65,7 @@ export async function ofisKur(sahne, { mod }) {
     ofis.add(m);
     return m;
   };
-  const parke = (w, d) => zeminMalzemesi('herringbone_parquet', [w / 2.2, d / 2.2], 0xd2a888, { roughness: 0.85 });
+  const parke = (w, d) => zeminMalzemesi('herringbone_parquet', [w / 2.2, d / 2.2], 0xa87454, { roughness: 1, envMapIntensity: 0.45 });
   zemin(-XD, -XK, ZP, Z2, parke(XD - XK, Z2 - ZP));
   zemin(XK, XD, ZP, Z3, parke(XD - XK, Z3 - ZP));
   zemin(-XD, -XK, Z2, Z3, zeminMalzemesi('concrete_floor_painted', [3, 2], 0x6e6a66, { roughness: 0.7 }));
@@ -188,6 +188,17 @@ export async function ofisKur(sahne, { mod }) {
   pen.position.set(0, HP / 2, ZP);
   pen.renderOrder = 1;
   ofis.add(pen);
+  // stencil mask for the skyline backdrop (see isik.js)
+  const maske = new THREE.Mesh(
+    new THREE.PlaneGeometry(XD * 2, HP),
+    new THREE.MeshBasicMaterial({
+      colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: 1,
+      stencilZPass: THREE.ReplaceStencilOp, side: THREE.DoubleSide,
+    }),
+  );
+  maske.position.copy(pen.position);
+  maske.renderOrder = -2;
+  ofis.add(maske);
   for (let i = 0; i <= 6; i++) {
     const x = -XD + (i * XD * 2) / 6;
     cubuk(x, 0, ZP, x, HP, ZP, 0.12);
@@ -239,6 +250,7 @@ export async function ofisKur(sahne, { mod }) {
     koy(g, x, 0, z, ry);
     parent.add(g);
     ekranlar.push(ekranM);
+    ekranM.userData.grup = g;
     return ekranM;
   };
   const kupa = (parent, x, y, z, renk = 0xd0652a) => {
@@ -298,6 +310,7 @@ export async function ofisKur(sahne, { mod }) {
       ekranM = null;
     } else {
       ekranM = monitor(g, -0.05, 0.12, PI, i);
+      ekranM.userData.grup.position.y = 0.77;
       ekranM.userData.sahne = true;
       const kl = kutu(0.44, 0.02, 0.14, new THREE.MeshStandardMaterial({ color: 0x2b2b2e, roughness: 0.6 }), 0.005);
       kl.position.set(-0.05, 0.78, -0.2);
@@ -337,7 +350,7 @@ export async function ofisKur(sahne, { mod }) {
     }
     // chair behind the worker
     const s = sandalyeModel.clone(true);
-    koy(s, 0, 0, -0.98, 0, 0.86);
+    koy(s, 0, 0, -0.84, 0, 0.86);
     g.add(s);
     // seat anchor (hips over the seat, character root on the floor)
     const ileri = new THREE.Vector3(Math.sin(yon), 0, Math.cos(yon));
@@ -390,7 +403,7 @@ export async function ofisKur(sahne, { mod }) {
   await bitki('potted_plant_02', -2.0, -11.5, 0.8);
   for (const x of [-4.4, -7.2]) {
     const l = await model('hanging_industrial_lamp');
-    ekle(koy(l, x, 3.0, -9.4, 0, 0.9));
+    ekle(koy(l, x, 3.4, -9.4, 0, 0.9));
   }
 
   // ---------- Sunucu: racks ----------
@@ -430,7 +443,7 @@ export async function ofisKur(sahne, { mod }) {
   await bitki('potted_plant_04', 10.55, -4.6, 1.4, 0, 1.5);
   await bitki('potted_plant_01', 10.4, -0.6, 1.0);
   await bitki('potted_plant_02', 2.0, -5.5, 0.85);
-  for (const x of [3.65, 8.05]) ekle(koy(await model('hanging_industrial_lamp'), x, 3.0, -2.7, 0, 0.9));
+  for (const x of [3.65, 8.05]) ekle(koy(await model('hanging_industrial_lamp'), x, 3.4, -2.7, 0, 0.9));
 
   // ---------- Mola odası ----------
   const molaYerleri = [];
@@ -439,7 +452,15 @@ export async function ofisKur(sahne, { mod }) {
   kanepe.traverse((o) => { if (o.isMesh) o.material = deri; });
   ekle(koy(kanepe, 6.2, 0, -11.35, 0, 1.3));
   const yastik = await model('throw_pillows_01');
-  ekle(koy(yastik, 6.2, 0.42, -11.5, 0, 1.15));
+  // split the pillow pair to the two ends of the sofa so seated people don't clip them
+  for (const [ad, x, ry] of [['throw_pillows_01_pillow01', 5.15, 0.5], ['throw_pillows_01_pillow02', 7.25, -0.5]]) {
+    const p = yastik.getObjectByName(ad);
+    if (!p) continue;
+    const g = new THREE.Group();
+    p.position.set(0, 0, 0);
+    g.add(p);
+    ekle(koy(g, x, 0.45, -11.45, ry, 1.1));
+  }
   ekle(koy(await model('modern_coffee_table_01'), 6.2, 0, -9.65, PI / 2, 1.2));
   await bitki('potted_plant_04', 6.2, -9.65, 1.6, 0.5, 0.47);
   ekle(koy(await model('mid_century_lounge_chair'), 3.0, 0, -10.6, 0.9));
@@ -466,7 +487,7 @@ export async function ofisKur(sahne, { mod }) {
   ofis.add(ml);
   isiklar.masa.push(ml);
   // seats on the sofa (facing +z) + lounge chair; standing spots near coffee
-  for (const dx of [-0.62, 0, 0.62]) {
+  for (const dx of [-0.55, 0.05, 0.62]) {
     const capa = new THREE.Vector3(6.2 + dx, 0, -11.05);
     molaYerleri.push({ tip: 'otur', klip: 'kahve-oturarak', capa, yon: 0, ayakta: capa.clone().add(new THREE.Vector3(0, 0, 0.45)), yukseklik: 0.0 });
   }
@@ -500,16 +521,22 @@ export async function ofisKur(sahne, { mod }) {
     const bat = kutu(0.98, 0.07, 1.25, battaniye, 0.03);
     bat.position.set(0, 0.55, 0.32);
     g.add(bat);
+    // when someone sleeps: a puffier blanket pulled up to the shoulders
+    const ortu = kutu(1.0, 0.24, 1.42, battaniye, 0.1);
+    ortu.position.set(0, 0.6, 0.27);
+    ortu.visible = false;
+    g.add(ortu);
     const yast = kutu(0.62, 0.12, 0.34, carsaf, 0.05);
     yast.position.set(0, 0.59, -0.75);
     g.add(yast);
     koy(g, x, 0, -16.6);
     ofis.add(g);
     yataklar.push({
-      capa: new THREE.Vector3(x, 0.5, -16.55),
+      capa: new THREE.Vector3(x + 0.08, 0.5, -16.85),
       yon: 0,
       ayakta: new THREE.Vector3(x + (i % 2 ? -0.75 : 0.75) * 0, 0, -15.1),
       i,
+      ortu: (v) => { ortu.visible = v; bat.visible = !v; },
     });
     if (i % 2 === 0 && i < 5) {
       const kx = x + 0.75;
