@@ -1,0 +1,24 @@
+{
+  "workers": [
+    { "id": "sef", "name": "Şef", "model": "Claude Opus", "state": "calisiyor", "oda": "Şef odası", "task": "Planlıyor, kabul ediyor, birleştiriyor", "plain": "Sabah planını yazıyor" },
+    { "id": "ios", "name": "iOS İşçisi", "model": "Claude Opus", "state": "calisiyor", "oda": "iOS", "task": "Uygulama ekranları", "plain": "Ayarlar ekranının testini yazıyor" },
+    { "id": "sol", "name": "Sunucu İşçisi", "model": "Codex Sol", "state": "calisiyor", "oda": "Sunucu", "task": "API ve veritabanı", "plain": "Bildirim ucunu canlıya alıyor" },
+    { "id": "astra", "name": "Zor İşler", "model": "Codex Astra", "state": "bekliyor", "oda": "Sunucu", "task": "İkinci göz ve zor işler", "plain": "" },
+    { "id": "luna", "name": "Basit İşler", "model": "Codex Luna", "state": "yurtta", "oda": "İçerik ve belge", "task": "İçerik, metin, küçük test", "plain": "Yurtta" },
+    { "id": "glm", "name": "GLM İşçisi", "model": "GLM", "state": "calisiyor", "oda": "İçerik ve belge", "task": "İçerik ve orta işler", "plain": "API belgesinin eksik uçlarını yazıyor" },
+    { "id": "copilot", "name": "İkinci Göz", "model": "GitHub Copilot", "state": "bekliyor", "oda": "İnceleme", "task": "Riskli işleri inceler", "plain": "" },
+    { "id": "argon", "name": "Firebase İşçisi", "model": "Gemini Argon", "state": "calisiyor", "oda": "Firebase", "task": "Firebase kuralları ve testleri", "plain": "Güvenlik kurallarının testlerini koşuyor" }
+  ],
+  "demoSatirlari": {
+    "calis": [
+      "Testleri koşuyor: 148/148 geçti",
+      "Birleştirme çakışmasını çözüyor",
+      "Yeni ekranın taslağını çiziyor",
+      "Sunucu loglarını inceliyor",
+      "Belgeye örnek istekleri ekliyor",
+      "Kod incelemesindeki notları düzeltiyor",
+      "Veritabanı göçünü deniyor",
+      "Bildirim metinlerini yazıyor"
+    ]
+  }
+}

@@ -1,0 +1,447 @@
+// Characters: load skinned GLBs, retarget the shared Mixamo clips, and drive each worker with a small
+// step queue (walk -> turn -> sit -> type ...). Worker state decides the goal:
+//   calis -> own desk (otur -> yazmaya-basla -> yaziyor)
+//   bos   -> break room (sofa: otur -> kahve-oturarak, standing: kahve / bekliyor)
+//   uyku  -> dormitory bed (uyuyor)
+//   'bitti' event while seated -> sevinc once, then whatever the state says
+import * as THREE from 'three';
+import { clone as iskeletKlonla } from 'three/addons/utils/SkeletonUtils.js';
+import { gltf, animasyonlar, varMi } from './varliklar.js';
+
+const PI = Math.PI;
+const GECIS = 0.35;
+const HIZ = 1.3; // m/s
+
+// ---------- clip preparation (once, in animation-skeleton units) ----------
+function klipHazirla(ad, { klip, hipsY }) {
+  let k = klip.clone();
+  if (ad === 'kahve-oturarak') {
+    // the source clip walks 2.7 m and then sits; keep only the seated drinking part as a loop
+    k = THREE.AnimationUtils.subclip(k, ad, 135, Math.floor(k.duration * 30) - 2, 30);
+  }
+  k.name = ad;
+  // keep rotations for every bone, position only for the hips, drop scale
+  k.tracks = k.tracks.filter((t) => t.name.endsWith('.quaternion') || t.name === 'Hips.position');
+  const kalca = k.tracks.find((t) => t.name === 'Hips.position');
+  let son = new THREE.Vector3();
+  if (kalca) {
+    const v = kalca.values, n = v.length / 3;
+    const ref = ad === 'otur' ? n - 1 : 0;
+    const ox = v[ref * 3], oz = v[ref * 3 + 2];
+    for (let i = 0; i < n; i++) { v[i * 3] -= ox; v[i * 3 + 2] -= oz; }
+    son = new THREE.Vector3(v[(n - 1) * 3], 0, v[(n - 1) * 3 + 2]);
+    if (ad === 'yuruyor' || ad === 'bekliyor' || ad === 'kahve') {
+      // in-place loops: kill residual drift
+      for (let i = 0; i < n; i++) { v[i * 3] = 0; v[i * 3 + 2] = 0; }
+    }
+  }
+  return { klip: k, hipsY, son };
+}
+
+function karakterKlibi(temel, oran) {
+  const k = temel.klip.clone();
+  const kalca = k.tracks.find((t) => t.name === 'Hips.position');
+  if (kalca) {
+    kalca.values = kalca.values.slice();
+    for (let i = 0; i < kalca.values.length; i++) kalca.values[i] *= oran;
+  }
+  return k;
+}
+
+export class Kutuphane {
+  async hazirla() {
+    const ham = await animasyonlar();
+    this.klipler = {};
+    for (const [ad, v] of Object.entries(ham)) this.klipler[ad] = klipHazirla(ad, v);
+    this.kaynak = {};
+  }
+
+  async karakter(ad) {
+    if (!this.kaynak[ad]) this.kaynak[ad] = gltf(`karakter/${ad}.glb`);
+    const g = await this.kaynak[ad];
+    const sahne = iskeletKlonla(g.scene);
+    sahne.traverse((o) => {
+      if (o.isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+        o.frustumCulled = false;
+        const m = o.material;
+        if (m) {
+          m.envMapIntensity = 0.9;
+          if (/eye/i.test(m.name) && !/lash|brow/i.test(m.name)) m.roughness = 0.15;
+        }
+      }
+    });
+    const hips = sahne.getObjectByName('Hips');
+    const kutu = new THREE.Box3().setFromObject(sahne, true);
+    return { sahne, hipsY: hips.position.y, boy: kutu.max.y - kutu.min.y, taban: kutu.min.y };
+  }
+}
+
+// ---------- spot allocation ----------
+export class Yerlesim {
+  constructor(ofis) {
+    this.masalar = ofis.masalar.map((m, i) => ({ ...m, tur: 'masa', i, sahip: null, dolu: null }));
+    this.mola = ofis.molaYerleri.map((m, i) => ({ ...m, tur: 'mola', i, dolu: null }));
+    this.yataklar = ofis.yataklar.map((m, i) => ({ ...m, tur: 'yatak', i, dolu: null, tip: 'yatak', klip: 'uyuyor' }));
+    this.koridor = ofis.koridorYerleri.map((m, i) => ({ ...m, tur: 'koridor', i, dolu: null }));
+  }
+
+  birak(yer, id) {
+    if (yer && yer.dolu === id) yer.dolu = null;
+  }
+
+  masa(id, oda) {
+    const bos = (m) => !m.dolu || m.dolu === id;
+    let m = this.masalar.find((x) => x.sahip === id && bos(x));
+    m ??= this.masalar.find((x) => !x.sahip && x.oda === oda && bos(x));
+    m ??= this.masalar.find((x) => !x.sahip && bos(x));
+    m ??= this.masalar.find((x) => bos(x));
+    if (m) { m.dolu = id; m.sahip ??= id; }
+    return m || this.koridurYer(id);
+  }
+
+  molaYeri(id, r) {
+    const bos = this.mola.filter((x) => !x.dolu || x.dolu === id);
+    const oturak = bos.filter((x) => x.tip === 'otur');
+    const havuz = oturak.length && r() < 0.6 ? oturak : bos;
+    const y = havuz[Math.floor(r() * havuz.length)];
+    if (y) { y.dolu = id; return y; }
+    return this.koridurYer(id);
+  }
+
+  yatak(id) {
+    const y = this.yataklar.find((x) => x.dolu === id) || this.yataklar.find((x) => !x.dolu);
+    if (y) { y.dolu = id; return y; }
+    return this.molaYeri(id, Math.random);
+  }
+
+  koridurYer(id) {
+    const y = this.koridor.find((x) => !x.dolu) || this.koridor[0];
+    y.dolu = id;
+    return y;
+  }
+}
+
+// ---------- one worker ----------
+const yonVektor = (yaw) => new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+const acıFark = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+
+export class Ajan {
+  constructor({ id, model, klipler, yol, yerlesim, temel, r, boyCarpan = 1 }) {
+    this.id = id;
+    this.yol = yol;
+    this.yerlesim = yerlesim;
+    this.r = r;
+    this.kok = new THREE.Group();
+    this.kok.name = 'ajan:' + id;
+    const olcek = (1.76 * boyCarpan) / model.boy;
+    model.sahne.scale.setScalar(olcek);
+    model.sahne.position.y = -model.taban * olcek;
+    this.kok.add(model.sahne);
+    this.kafa = model.sahne.getObjectByName('Head') || model.sahne;
+    this.mixer = new THREE.AnimationMixer(model.sahne);
+    this.eylem = {};
+    this.temel = temel;
+    const oran = model.hipsY / (temel.yuruyor?.hipsY || 1);
+    this.oran = oran * olcek;
+    for (const [ad, t] of Object.entries(temel)) {
+      const a = this.mixer.clipAction(karakterKlibi(t, oran));
+      const tek = ['otur', 'kalk', 'yazmaya-basla', 'sevinc'].includes(ad);
+      a.setLoop(tek ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
+      a.clampWhenFinished = tek;
+      this.eylem[ad] = a;
+    }
+    this.mixer.addEventListener('finished', (e) => {
+      if (this.adim && this.adim.eylem === e.action) this.adimBitti();
+    });
+    this.simdiki = null;
+    this.kuyruk = [];
+    this.adim = null;
+    this.yer = null; // spot currently reserved
+    this.faz = 'ayakta'; // ayakta | oturuyor | yatiyor | yuruyor
+    this.hedefDurum = null;
+    this.gorunur = true;
+    this.veri = null;
+  }
+
+  oyna(ad, gecis = GECIS) {
+    const a = this.eylem[ad] || this.eylem.bekliyor;
+    if (!a) return null;
+    if (this.simdiki === a) return a;
+    a.reset();
+    a.enabled = true;
+    a.setEffectiveWeight(1);
+    a.setEffectiveTimeScale(1);
+    if (this.simdiki) a.crossFadeFrom(this.simdiki, gecis, false);
+    a.play();
+    if (a.loop === THREE.LoopRepeat && ad !== 'yuruyor') a.time = this.r() * a.getClip().duration;
+    this.simdiki = a;
+    return a;
+  }
+
+  // world displacement of the hips at the end of a clip (root-relative, scaled)
+  sonOfset(ad) {
+    const s = this.temel[ad]?.son || new THREE.Vector3();
+    return s.clone().multiplyScalar(this.oran);
+  }
+
+  // ---------- planning ----------
+  durumAyarla(veri, { ilk = false } = {}) {
+    this.veri = veri;
+    const durum = veri.durum;
+    if (durum === this.hedefDurum && !ilk) return;
+    this.hedefDurum = durum;
+    if (this.adim && this.adim.tek) { this.bekleyen = true; return; } // finish a one-shot first
+    this.planla(ilk);
+  }
+
+  hedefYerSec() {
+    const eski = this.yer;
+    let y;
+    if (this.hedefDurum === 'calis') y = this.yerlesim.masa(this.id, this.veri?.odaKodu);
+    else if (this.hedefDurum === 'uyku') y = this.yerlesim.yatak(this.id);
+    else if (this.hedefDurum === 'cik') y = { tur: 'dis', tip: 'dis', dugum: 'dis', ayakta: this.yol.D.dis.clone(), capa: this.yol.D.dis.clone(), yon: 0 };
+    else y = eski && eski.tur === 'mola' ? eski : this.yerlesim.molaYeri(this.id, this.r);
+    if (eski && eski !== y) this.yerlesim.birak(eski, this.id);
+    return y;
+  }
+
+  planla(ilk = false) {
+    const yer = this.hedefYerSec();
+    const ayni = yer === this.yer && this.faz !== 'yuruyor' && this.kuyruk.length === 0 && !this.adim;
+    if (ayni && !ilk) return;
+    const eskiYer = this.yer;
+    this.yer = yer;
+    this.kuyruk = [];
+    this.adim = null;
+    if (ilk) {
+      this.yerdeBasla(yer);
+      return;
+    }
+    // leave current pose
+    if (this.faz === 'oturuyor') this.kuyruk.push({ tip: 'kalk' });
+    if (this.faz === 'yatiyor') this.kuyruk.push({ tip: 'yataktanKalk', yer: eskiYer });
+    this.kuyruk.push({ tip: 'yuru', hedef: yer });
+    this.girisAdimlari(yer);
+    this.sonraki();
+  }
+
+  girisAdimlari(yer) {
+    if (yer.tur === 'dis') { this.kuyruk.push({ tip: 'gizle' }); return; }
+    this.kuyruk.push({ tip: 'don', yaw: yer.yon });
+    if (yer.tur === 'masa') {
+      this.kuyruk.push({ tip: 'otur', yer }, { tip: 'tek', ad: 'yazmaya-basla' }, { tip: 'dongu', ad: 'yaziyor' });
+    } else if (yer.tip === 'otur') {
+      this.kuyruk.push({ tip: 'otur', yer }, { tip: 'dongu', ad: yer.klip });
+    } else if (yer.tur === 'yatak') {
+      this.kuyruk.push({ tip: 'yat', yer });
+    } else {
+      this.kuyruk.push({ tip: 'dongu', ad: yer.klip || 'bekliyor' });
+    }
+  }
+
+  // teleport straight into the final pose (first frame / initial placement)
+  yerdeBasla(yer) {
+    this.gorunur = yer.tur !== 'dis';
+    this.kok.visible = this.gorunur;
+    if (yer.tur === 'masa' || yer.tip === 'otur') {
+      this.kok.position.copy(yer.capa).setY((yer.yukseklik || 0));
+      this.kok.rotation.y = yer.yon;
+      this.faz = 'oturuyor';
+      this.oyna(yer.tur === 'masa' ? 'yaziyor' : yer.klip, 0);
+    } else if (yer.tur === 'yatak') {
+      this.yatir(yer, 0);
+    } else {
+      this.kok.position.copy(yer.capa);
+      this.kok.rotation.y = yer.yon;
+      this.faz = 'ayakta';
+      this.oyna(yer.klip || 'bekliyor', 0);
+    }
+  }
+
+  yatir(yer, gecis = 0.6) {
+    this.kok.position.copy(yer.capa);
+    this.kok.rotation.y = PI;
+    this.faz = 'yatiyor';
+    this.oyna('uyuyor', gecis);
+  }
+
+  kutla() {
+    if (this.faz !== 'oturuyor' || !this.yer || this.yer.tur !== 'masa' || !this.eylem.sevinc) return;
+    if (this.adim && this.adim.tek) return;
+    this.kuyruk = [{ tip: 'tek', ad: 'sevinc' }, { tip: 'dongu', ad: 'yaziyor' }];
+    this.adim = null;
+    this.bekleyen = true;
+    this.sonraki();
+  }
+
+  // ---------- step execution ----------
+  sonraki() {
+    this.adim = null;
+    if (this.bekleyen && !(this.kuyruk[0] && this.kuyruk[0].tip === 'tek')) {
+      this.bekleyen = false;
+      this.planla();
+      return;
+    }
+    const a = this.kuyruk.shift();
+    if (!a) return;
+    this.adim = a;
+    const ileri = yonVektor(this.kok.rotation.y);
+    switch (a.tip) {
+      case 'kalk': {
+        a.tek = true;
+        a.eylem = this.oyna('kalk', 0.25);
+        a.bitince = () => {
+          this.kok.position.addScaledVector(ileri, this.sonOfset('kalk').z).setY(0);
+          this.faz = 'ayakta';
+          this.oyna('bekliyor', 0.15);
+        };
+        break;
+      }
+      case 'yataktanKalk': {
+        const p = a.yer?.ayakta || this.kok.position.clone().add(new THREE.Vector3(0, 0, 1.6));
+        this.kok.position.set(p.x, 0, p.z);
+        this.kok.rotation.y = 0;
+        this.faz = 'ayakta';
+        this.oyna('bekliyor', 0.5);
+        this.adimBitti();
+        return;
+      }
+      case 'yuru': {
+        this.gorunur = true;
+        this.kok.visible = true;
+        a.noktalar = this.yol.noktalar(this.kok.position, a.hedef.dugum);
+        a.noktalar.push(a.hedef.ayakta.clone());
+        // skip the first node if it is behind us
+        if (a.noktalar.length > 1) {
+          const [p0, p1] = a.noktalar;
+          const d01 = p0.distanceTo(p1), d1 = this.kok.position.distanceTo(p1);
+          if (d1 < d01) a.noktalar.shift();
+        }
+        this.faz = 'yuruyor';
+        this.oyna('yuruyor', 0.3);
+        break;
+      }
+      case 'don': {
+        a.sure = 0;
+        if (Math.abs(acıFark(this.kok.rotation.y, a.yaw)) < 0.05) { this.kok.rotation.y = a.yaw; this.adimBitti(); return; }
+        if (this.faz === 'yuruyor') this.oyna('bekliyor', 0.25);
+        this.faz = 'ayakta';
+        break;
+      }
+      case 'otur': {
+        a.tek = true;
+        this.kok.position.copy(a.yer.capa).setY(a.yer.yukseklik || 0);
+        this.kok.rotation.y = a.yer.yon;
+        a.eylem = this.oyna('otur', 0.2);
+        a.bitince = () => { this.faz = 'oturuyor'; };
+        if (!a.eylem) this.adimBitti();
+        break;
+      }
+      case 'tek': {
+        a.tek = true;
+        a.eylem = this.eylem[a.ad] ? this.oyna(a.ad, 0.3) : null;
+        if (!a.eylem) { this.adimBitti(); return; }
+        break;
+      }
+      case 'dongu': {
+        this.oyna(a.ad, 0.4);
+        this.adim = null;
+        this.sonraki();
+        return;
+      }
+      case 'yat': {
+        this.yatir(a.yer);
+        this.adimBitti();
+        return;
+      }
+      case 'gizle': {
+        this.gorunur = false;
+        this.kok.visible = false;
+        this.faz = 'ayakta';
+        this.adimBitti();
+        return;
+      }
+    }
+  }
+
+  adimBitti() {
+    const a = this.adim;
+    if (a && a.bitince) a.bitince();
+    this.sonraki();
+  }
+
+  guncelle(dt) {
+    this.mixer.update(dt);
+    const a = this.adim;
+    if (!a) return;
+    if (a.tip === 'yuru') {
+      let kalan = HIZ * dt;
+      while (kalan > 0 && a.noktalar.length) {
+        const h = a.noktalar[0];
+        const fark = new THREE.Vector3(h.x - this.kok.position.x, 0, h.z - this.kok.position.z);
+        const d = fark.length();
+        if (d <= kalan) {
+          this.kok.position.set(h.x, 0, h.z);
+          a.noktalar.shift();
+          kalan -= d;
+        } else {
+          this.kok.position.addScaledVector(fark, kalan / d);
+          const hedefYaw = Math.atan2(fark.x, fark.z);
+          this.kok.rotation.y += acıFark(this.kok.rotation.y, hedefYaw) * Math.min(1, dt * 9);
+          kalan = 0;
+        }
+      }
+      if (!a.noktalar.length) this.adimBitti();
+    } else if (a.tip === 'don') {
+      a.sure += dt;
+      const f = acıFark(this.kok.rotation.y, a.yaw);
+      this.kok.rotation.y += f * Math.min(1, dt * 10);
+      if (Math.abs(f) < 0.03 || a.sure > 0.8) { this.kok.rotation.y = a.yaw; this.adimBitti(); }
+    }
+  }
+}
+
+// ---------- worker -> character assignment ----------
+const kelimeler = (s) => `${s || ''}`.toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+
+export function karakterAta(isciler, karakterler, onceki = new Map()) {
+  const sonuc = new Map();
+  const kullanilan = new Set();
+  // keep previous assignments stable
+  for (const w of isciler) {
+    const k = onceki.get(w.id);
+    if (k && !kullanilan.has(k.ad)) { sonuc.set(w.id, k); kullanilan.add(k.ad); }
+  }
+  const al = (w, ad) => { sonuc.set(w.id, { ad, tekil: true }); kullanilan.add(ad); };
+  for (const w of isciler) {
+    if (sonuc.has(w.id)) continue;
+    const adaylar = [w.karakter, w.id, ...kelimeler(w.model), ...kelimeler(w.ad), ...kelimeler(w.id)].map((x) => `${x || ''}`.toLowerCase());
+    const k = adaylar.find((a) => a && karakterler.includes(a) && !kullanilan.has(a));
+    if (k) al(w, k);
+  }
+  for (const w of isciler) {
+    if (sonuc.has(w.id)) continue;
+    const k = karakterler.find((a) => !kullanilan.has(a));
+    if (k) al(w, k);
+  }
+  // more workers than characters: reuse, but these only appear while working
+  let i = 0;
+  for (const w of isciler) {
+    if (sonuc.has(w.id) || !karakterler.length) continue;
+    sonuc.set(w.id, { ad: karakterler[i++ % karakterler.length], tekil: false });
+  }
+  return sonuc;
+}
+
+export const odaKodu = (s) => {
+  const t = `${s || ''}`.toLocaleLowerCase('tr');
+  if (/şef|sef|chef|lead/.test(t)) return 'sef';
+  if (/ios|mobil|iphone/.test(t)) return 'ios';
+  if (/sunucu|server|backend|api/.test(t)) return 'sunucu';
+  if (/firebase|içerik|icerik|belge|inceleme|review|content|docs/.test(t)) return 'firebase';
+  return null;
+};
+
+export { varMi };

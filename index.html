@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ofis 3D</title>
+    <link rel="stylesheet" href="./src/stil.css" />
+  </head>
+  <body>
+    <canvas id="sahne"></canvas>
+    <div id="etiketler"></div>
+    <div id="kart" hidden>
+      <button id="kart-kapat" aria-label="Kapat">×</button>
+      <div class="kart-ust"><i></i><b id="kart-ad"></b></div>
+      <div id="kart-model"></div>
+      <div id="kart-durum"></div>
+      <div id="kart-satir"></div>
+    </div>
+    <div id="alt">
+      <span id="kaynak"></span>
+      <button id="saat-dugme" title="Gün batımı / gece">☾</button>
+    </div>
+    <div id="yukleniyor"><div class="cubuk"><i></i></div><span>ofis hazırlanıyor</span></div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

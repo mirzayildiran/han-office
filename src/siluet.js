@@ -1,0 +1,251 @@
+// Procedural Istanbul skyline painted on a canvas: sky, sun, domes and minarets on the historic
+// peninsula, Galata tower, the Bosphorus with ferries and light reflections. No text, no logos.
+import * as THREE from 'three';
+import { rastgele } from './veri.js';
+
+const W = 4096, H = 1024;
+const UFUK = 0.5; // horizon (fraction of height)
+
+function gradyan(ctx, y0, y1, duraklar) {
+  const g = ctx.createLinearGradient(0, y0, 0, y1);
+  for (const [t, c] of duraklar) g.addColorStop(t, c);
+  return g;
+}
+
+function cami(ctx, x, taban, s, minare, renk, isik) {
+  ctx.fillStyle = renk;
+  // body
+  ctx.fillRect(x - 60 * s, taban - 34 * s, 120 * s, 34 * s);
+  // semi domes cascade
+  const kubbe = (cx, cy, r, yuk) => {
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, r, r * yuk, 0, Math.PI, 0);
+    ctx.fill();
+  };
+  kubbe(x - 44 * s, taban - 34 * s, 16 * s, 0.7);
+  kubbe(x + 44 * s, taban - 34 * s, 16 * s, 0.7);
+  kubbe(x - 24 * s, taban - 46 * s, 20 * s, 0.75);
+  kubbe(x + 24 * s, taban - 46 * s, 20 * s, 0.75);
+  ctx.fillRect(x - 30 * s, taban - 50 * s, 60 * s, 16 * s);
+  kubbe(x, taban - 52 * s, 32 * s, 0.82);
+  ctx.fillRect(x - 1.2 * s, taban - 88 * s, 2.4 * s, 10 * s); // finial
+  // minarets
+  const yerler = minare === 6 ? [-78, -62, 62, 78, -96, 96] : minare === 4 ? [-72, -56, 56, 72] : [-70, 70];
+  yerler.forEach((dx, i) => {
+    const mh = (i > 3 ? 96 : 118) * s;
+    const mx = x + dx * s;
+    ctx.fillRect(mx - 2.6 * s, taban - mh, 5.2 * s, mh);
+    ctx.beginPath();
+    ctx.moveTo(mx - 3.2 * s, taban - mh);
+    ctx.lineTo(mx, taban - mh - 22 * s);
+    ctx.lineTo(mx + 3.2 * s, taban - mh);
+    ctx.fill();
+    for (const f of [0.55, 0.75, 0.9]) ctx.fillRect(mx - 4.2 * s, taban - mh * f, 8.4 * s, 2.2 * s);
+    if (isik) {
+      ctx.fillStyle = isik;
+      for (const f of [0.55, 0.75, 0.9]) ctx.fillRect(mx - 4.2 * s, taban - mh * f - 1.2 * s, 8.4 * s, 1.4 * s);
+      ctx.fillStyle = renk;
+    }
+  });
+}
+
+function galata(ctx, x, taban, s, renk, isik) {
+  ctx.fillStyle = renk;
+  ctx.fillRect(x - 18 * s, taban - 150 * s, 36 * s, 150 * s);
+  ctx.fillRect(x - 21 * s, taban - 158 * s, 42 * s, 10 * s);
+  ctx.fillRect(x - 19 * s, taban - 180 * s, 38 * s, 24 * s);
+  ctx.beginPath();
+  ctx.moveTo(x - 21 * s, taban - 180 * s);
+  ctx.lineTo(x, taban - 236 * s);
+  ctx.lineTo(x + 21 * s, taban - 180 * s);
+  ctx.fill();
+  ctx.fillRect(x - 1 * s, taban - 250 * s, 2 * s, 16 * s);
+  if (isik) {
+    ctx.fillStyle = isik;
+    for (let i = -2; i <= 2; i++) ctx.fillRect(x + i * 7 * s - 2 * s, taban - 176 * s, 3.4 * s, 14 * s);
+    for (let k = 0; k < 4; k++) for (let i = -1; i <= 1; i++) ctx.fillRect(x + i * 10 * s - 1.5 * s, taban - (130 - k * 30) * s, 3 * s, 7 * s);
+    ctx.fillStyle = renk;
+  }
+}
+
+// a strip of city: hills + small buildings with lit windows
+function sehir(ctx, r, y, yukseklik, renk, isikYogun, isikRenk, olcek = 1) {
+  ctx.fillStyle = renk;
+  ctx.beginPath();
+  ctx.moveTo(0, H);
+  for (let x = 0; x <= W; x += 16) {
+    const tepe = Math.sin(x * 0.0021 + y) * 0.5 + Math.sin(x * 0.0057 + 1.3) * 0.3 + 0.6;
+    ctx.lineTo(x, y - tepe * yukseklik);
+  }
+  ctx.lineTo(W, H);
+  ctx.fill();
+  // rooftops
+  for (let x = 0; x < W; ) {
+    const w = (8 + r() * 26) * olcek, h = (6 + r() * 26) * olcek;
+    const tepe = Math.sin(x * 0.0021 + y) * 0.5 + Math.sin(x * 0.0057 + 1.3) * 0.3 + 0.6;
+    const yb = y - tepe * yukseklik;
+    ctx.fillRect(x, yb - h, w, h + 4);
+    x += w + r() * 6 * olcek;
+  }
+  // windows
+  for (let i = 0; i < isikYogun; i++) {
+    const x = r() * W;
+    const tepe = Math.sin(x * 0.0021 + y) * 0.5 + Math.sin(x * 0.0057 + 1.3) * 0.3 + 0.6;
+    const yb = y - tepe * yukseklik;
+    const yy = yb - 20 * olcek + r() * (y - yb + 30 * olcek);
+    const a = 0.35 + r() * 0.65;
+    ctx.fillStyle = isikRenk.replace('A', a.toFixed(2));
+    const s = (1.2 + r() * 1.8) * olcek;
+    ctx.fillRect(x, yy, s, s);
+  }
+}
+
+export function siluetDokusu(mod = 'gunbatimi') {
+  const gece = mod === 'gece';
+  const r = rastgele(11);
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext('2d');
+  const ufuk = H * UFUK;
+  const gunesX = W * 0.6;
+
+  // sky
+  ctx.fillStyle = gece
+    ? gradyan(ctx, 0, ufuk, [[0, '#070a1c'], [0.45, '#131a3a'], [0.8, '#2a2a55'], [1, '#4a3a5e']])
+    : gradyan(ctx, 0, ufuk, [[0, '#2b2655'], [0.3, '#5d3d73'], [0.58, '#b0566a'], [0.8, '#ec8a52'], [0.93, '#ffc070'], [1, '#ffd890']]);
+  ctx.fillRect(0, 0, W, ufuk + 2);
+
+  if (!gece) {
+    // sun glow
+    const g = ctx.createRadialGradient(gunesX, ufuk - 46, 6, gunesX, ufuk - 46, 520);
+    g.addColorStop(0, 'rgba(255,236,190,0.95)');
+    g.addColorStop(0.08, 'rgba(255,196,120,0.6)');
+    g.addColorStop(0.4, 'rgba(255,140,80,0.18)');
+    g.addColorStop(1, 'rgba(255,120,80,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, ufuk);
+    // clouds: long soft streaks lit from below
+    ctx.save();
+    ctx.filter = 'blur(10px)';
+    for (let i = 0; i < 46; i++) {
+      const y = ufuk * (0.08 + r() * 0.62);
+      const x = r() * W;
+      const w = 120 + r() * 420, h = 4 + r() * 9;
+      const yakin = Math.max(0, 1 - Math.abs(x - gunesX) / 1400);
+      const sicak = y / ufuk;
+      ctx.fillStyle = `rgba(${230 + 25 * yakin | 0},${110 + 90 * sicak * yakin | 0},${120 - 40 * sicak | 0},${0.18 + 0.3 * sicak})`;
+      ctx.beginPath();
+      ctx.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    // sun disc
+    ctx.fillStyle = '#fff3d6';
+    ctx.beginPath();
+    ctx.arc(gunesX, ufuk - 46, 22, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    for (let i = 0; i < 380; i++) {
+      ctx.fillStyle = `rgba(255,255,255,${(0.2 + r() * 0.6) * (1 - 0)})`;
+      const s = r() < 0.08 ? 2.2 : 1.2;
+      ctx.fillRect(r() * W, r() * ufuk * 0.8, s, s);
+    }
+    const g = ctx.createRadialGradient(W * 0.3, ufuk, 10, W * 0.3, ufuk, 900);
+    g.addColorStop(0, 'rgba(255,170,110,0.25)');
+    g.addColorStop(1, 'rgba(255,170,110,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, ufuk);
+  }
+
+  // far hills (Asian side) – faint
+  const uzakRenk = gece ? '#0d0f22' : '#5a3f63';
+  sehir(ctx, r, ufuk - 2, 12, uzakRenk, gece ? 2600 : 1200, gece ? 'rgba(255,205,140,A)' : 'rgba(255,220,170,A)', 0.6);
+
+  // water
+  ctx.fillStyle = gece
+    ? gradyan(ctx, ufuk, H, [[0, '#1a1a35'], [0.3, '#0c1024'], [1, '#05070f']])
+    : gradyan(ctx, ufuk, H, [[0, '#c27a6a'], [0.18, '#6d4766'], [0.55, '#33284a'], [1, '#191632']]);
+  ctx.fillRect(0, ufuk, W, H - ufuk);
+
+  // historic peninsula (left) and Galata (right): mid-ground silhouettes
+  const ortaRenk = gece ? '#0a0b18' : '#3a2847';
+  const yarim = ufuk + 26;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, W * 0.56, H);
+  ctx.clip();
+  sehir(ctx, r, yarim, 34, ortaRenk, gece ? 4200 : 2200, gece ? 'rgba(255,196,120,A)' : 'rgba(255,206,140,A)', 1);
+  ctx.restore();
+  const camiIsik = gece ? 'rgba(255,214,150,0.95)' : null;
+  const camiRenk = gece ? '#2c2232' : '#34253f';
+  cami(ctx, W * 0.14, yarim - 46, 0.62, 4, camiRenk, camiIsik);
+  cami(ctx, W * 0.31, yarim - 50, 0.56, 6, camiRenk, camiIsik);
+  cami(ctx, W * 0.47, yarim - 36, 0.4, 4, camiRenk, camiIsik);
+  if (gece) {
+    // floodlight glow on mosques
+    for (const [x, y] of [[0.14, -80], [0.31, -85], [0.47, -60]]) {
+      const g = ctx.createRadialGradient(W * x, yarim + y, 5, W * x, yarim + y, 100);
+      g.addColorStop(0, 'rgba(255,190,110,0.3)');
+      g.addColorStop(1, 'rgba(255,190,110,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(W * x - 110, yarim + y - 110, 220, 220);
+    }
+  }
+  // Galata side
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(W * 0.66, 0, W * 0.34, H);
+  ctx.clip();
+  sehir(ctx, r, yarim + 10, 52, ortaRenk, gece ? 3000 : 1500, gece ? 'rgba(255,196,120,A)' : 'rgba(255,206,140,A)', 1.1);
+  ctx.restore();
+  galata(ctx, W * 0.83, yarim - 44, 0.58, gece ? '#3a2a2a' : '#3c2a3c', gece ? 'rgba(255,210,140,0.95)' : 'rgba(255,200,120,0.75)');
+
+  // reflections: sun glitter + city light streaks
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  if (!gece) {
+    for (let i = 0; i < 900; i++) {
+      const t = r();
+      const y = ufuk + 6 + t * t * (H - ufuk) * 0.9;
+      const yay = 30 + t * 200;
+      const x = gunesX + (r() - 0.5) * 2 * yay;
+      const w = 6 + r() * 40 * (0.5 + t);
+      ctx.fillStyle = `rgba(255,${180 + r() * 60 | 0},${110 + r() * 60 | 0},${0.25 + r() * 0.4})`;
+      ctx.fillRect(x, y, w, 1.5 + t * 2.5);
+    }
+  }
+  for (let i = 0; i < (gece ? 1400 : 600); i++) {
+    const x = r() * W;
+    const y = ufuk + 30 + r() * 140;
+    ctx.fillStyle = `rgba(255,${170 + r() * 60 | 0},110,${0.05 + r() * (gece ? 0.25 : 0.12)})`;
+    ctx.fillRect(x, y, 1.5 + r() * 2, 6 + r() * 30);
+  }
+  ctx.restore();
+
+  // ferries
+  const vapur = (x, y, s) => {
+    ctx.fillStyle = gece ? '#1d1d2a' : '#e8dccf';
+    ctx.beginPath();
+    ctx.moveTo(x - 46 * s, y);
+    ctx.lineTo(x + 46 * s, y);
+    ctx.lineTo(x + 38 * s, y + 10 * s);
+    ctx.lineTo(x - 40 * s, y + 10 * s);
+    ctx.fill();
+    ctx.fillRect(x - 30 * s, y - 12 * s, 56 * s, 12 * s);
+    ctx.fillRect(x - 6 * s, y - 22 * s, 7 * s, 10 * s);
+    ctx.fillStyle = 'rgba(255,214,150,0.95)';
+    for (let i = 0; i < 9; i++) ctx.fillRect(x - 27 * s + i * 6 * s, y - 8 * s, 3 * s, 3 * s);
+    ctx.fillStyle = 'rgba(255,220,180,0.18)';
+    ctx.fillRect(x - 46 * s, y + 11 * s, 92 * s, 22 * s);
+  };
+  vapur(W * 0.52, ufuk + 90, 0.8);
+  vapur(W * 0.72, ufuk + 48, 0.45);
+  vapur(W * 0.22, ufuk + 150, 1.0);
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  t.generateMipmaps = true;
+  return t;
+}
