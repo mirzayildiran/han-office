@@ -27,7 +27,7 @@ const kamera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.3, 30
 
 // ---------- camera presets + limited orbit ----------
 const ON_AYAR = {
-  genel: { hedef: [0, 0.2, -8.6], uzaklik: 30.5, kutup: 0.84, aci: 0 },
+  genel: { hedef: [0, 0.2, -5.6], uzaklik: 35, kutup: 0.8, aci: 0 },
   yakin: { hedef: [-5.6, 0.9, -9.2], uzaklik: 10.5, kutup: 0.95, aci: 0.42 },
   yakin2: { hedef: [5.6, 0.7, -9.6], uzaklik: 11, kutup: 0.92, aci: -0.4 },
 };
@@ -127,6 +127,7 @@ function veriGeldi(isciler) {
         a.faz = 'ayakta';
         a.veri = hedef;
         a.hedefDurum = null;
+        a.hedefDurumAnahtar = null;
         a.durumAyarla(hedef);
       } else if (yeni && !ilkVeri && a.tekil) {
         a.durumAyarla(hedef, { ilk: true });
@@ -165,14 +166,15 @@ await kuyrukVeri;
 // ---------- interaction: hover label, click -> focus + card ----------
 const kart = document.getElementById('kart');
 let odak = null; // camera tween
-const DURUM_YAZI = { calis: 'Çalışıyor', bos: 'Molada', uyku: 'Yatakhanede uyuyor', cik: 'Ofiste değil' };
+const DURUM_YAZI = { calis: 'Çalışıyor', bos: 'Molada', uyku: 'Yurtta uyuyor (limit bitti)', cik: 'Ofiste değil' };
+const MEKAN_YAZI = { kahve: 'Kahvecide (limit dolunca mola)', waffle: "Waffle'cıda (limit dolunca mola)" };
 
 function kartDoldur(a) {
   const w = a.veri || {};
   kart.className = w.durum || '';
   document.getElementById('kart-ad').textContent = w.ad || a.id;
   document.getElementById('kart-model').textContent = w.model || '';
-  let ne = DURUM_YAZI[w.durum] || '';
+  let ne = w.durum === 'kafe' ? MEKAN_YAZI[w.mekan] || 'Kafede' : DURUM_YAZI[w.durum] || '';
   if (a.faz === 'yuruyor') ne += ' · yürüyor';
   document.getElementById('kart-durum').textContent = ne;
   document.getElementById('kart-satir').textContent = w.satir || w.gorev || '';
@@ -297,7 +299,7 @@ function kare(simdi) {
   }
   // keep the orbit target inside the building
   kontrol.target.x = THREE.MathUtils.clamp(kontrol.target.x, -9.5, 9.5);
-  kontrol.target.z = THREE.MathUtils.clamp(kontrol.target.z, -16.5, 0.5);
+  kontrol.target.z = THREE.MathUtils.clamp(kontrol.target.z, -16.5, 7);
   kontrol.target.y = THREE.MathUtils.clamp(kontrol.target.y, 0, 2.5);
   kontrol.update();
 

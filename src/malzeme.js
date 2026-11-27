@@ -258,3 +258,40 @@ export function tahtaDokusu() {
     ctx.fillRect(360, 220, 56, 56);
   });
 }
+
+// chalk menu board: squiggles and frames, deliberately no words
+export function tebesir(zemin = '#1d3a2e') {
+  const r = rastgele(17);
+  return tuval(512, 210, (ctx, w, h) => {
+    ctx.fillStyle = zemin;
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(240,236,225,0.75)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+    for (let k = 0; k < 2; k++) {
+      for (let j = 0; j < 5; j++) {
+        const x0 = 30 + k * 250, y = 40 + j * 32;
+        ctx.beginPath();
+        ctx.moveTo(x0, y);
+        for (let x = 0; x < 140; x += 6) ctx.lineTo(x0 + x, y + Math.sin(x * 0.3 + r() * 2) * 2.5);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x0 + 190, y, 5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.strokeStyle = 'rgba(243,154,58,0.8)';
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, 16, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+}
+
+export function waffleDokusu() {
+  return tuval(64, 64, (ctx, w, h) => {
+    ctx.fillStyle = '#d99a4a';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#b5742c';
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) ctx.fillRect(4 + i * 15, 4 + j * 15, 11, 11);
+  });
+}

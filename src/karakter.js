@@ -112,6 +112,8 @@ export class Yerlesim {
     this.mola = ofis.molaYerleri.map((m, i) => ({ ...m, tur: 'mola', i, dolu: null }));
     this.yataklar = ofis.yataklar.map((m, i) => ({ ...m, tur: 'yatak', i, dolu: null, tip: 'yatak', klip: 'uyuyor' }));
     this.koridor = ofis.koridorYerleri.map((m, i) => ({ ...m, tur: 'koridor', i, dolu: null }));
+    this.kafeler = {};
+    for (const [k, l] of Object.entries(ofis.kafeYerleri || {})) this.kafeler[k] = l.map((m, i) => ({ ...m, tur: 'kafe', i, dolu: null }));
   }
 
   birak(yer, id) {
@@ -141,6 +143,18 @@ export class Yerlesim {
     const y = this.yataklar.find((x) => x.dolu === id) || this.yataklar.find((x) => !x.dolu);
     if (y) { y.dolu = id; return y; }
     return this.molaYeri(id, Math.random);
+  }
+
+  kafe(id, mekan, r) {
+    const liste = this.kafeler[mekan] || [];
+    const eski = liste.find((x) => x.dolu === id);
+    if (eski) return eski;
+    const bos = liste.filter((x) => !x.dolu);
+    const oturak = bos.filter((x) => x.tip === 'otur');
+    const havuz = oturak.length && r() < 0.75 ? oturak : bos;
+    const y = havuz[Math.floor(r() * havuz.length)];
+    if (y) { y.dolu = id; return y; }
+    return this.molaYeri(id, r);
   }
 
   koridurYer(id) {
@@ -258,9 +272,10 @@ export class Ajan {
   // ---------- planning ----------
   durumAyarla(veri, { ilk = false } = {}) {
     this.veri = veri;
-    const durum = veri.durum;
-    if (durum === this.hedefDurum && !ilk) return;
-    this.hedefDurum = durum;
+    const durum = veri.durum === 'kafe' ? 'kafe:' + (veri.mekan || 'kahve') : veri.durum;
+    if (durum === this.hedefDurumAnahtar && !ilk) return;
+    this.hedefDurumAnahtar = durum;
+    this.hedefDurum = veri.durum;
     if (this.adim && this.adim.tek) { this.bekleyen = true; return; } // finish a one-shot first
     this.planla(ilk);
   }
@@ -270,6 +285,7 @@ export class Ajan {
     let y;
     if (this.hedefDurum === 'calis') y = this.yerlesim.masa(this.id, this.veri?.odaKodu);
     else if (this.hedefDurum === 'uyku') y = this.yerlesim.yatak(this.id);
+    else if (this.hedefDurum === 'kafe') y = this.yerlesim.kafe(this.id, this.veri?.mekan || 'kahve', this.r);
     else if (this.hedefDurum === 'cik') y = { tur: 'dis', tip: 'dis', dugum: 'dis', ayakta: this.yol.D.dis.clone(), capa: this.yol.D.dis.clone(), yon: 0 };
     else y = eski && eski.tur === 'mola' ? eski : this.yerlesim.molaYeri(this.id, this.r);
     if (eski && eski !== y) this.yerlesim.birak(eski, this.id);
@@ -331,7 +347,7 @@ export class Ajan {
 
   yatir(yer, gecis = 0.6) {
     this.kok.position.copy(yer.capa);
-    this.kok.rotation.y = -PI / 2; // the clip lies on its side; head ends up on the pillow
+    this.kok.rotation.y = yer.yon; // the clip lies on its side; yon puts the head on the pillow
     this.faz = 'yatiyor';
     yer.ortu?.(true);
     this.oyna('uyuyor', gecis);
@@ -524,7 +540,8 @@ export const odaKodu = (s) => {
   if (/şef|sef|chef|lead/.test(t)) return 'sef';
   if (/ios|mobil|iphone/.test(t)) return 'ios';
   if (/sunucu|server|backend|api/.test(t)) return 'sunucu';
-  if (/firebase|içerik|icerik|belge|inceleme|review|content|docs/.test(t)) return 'firebase';
+  if (/firebase/.test(t)) return 'firebase';
+  if (/içerik|icerik|belge|inceleme|review|content|docs/.test(t)) return 'icerik';
   return null;
 };
 

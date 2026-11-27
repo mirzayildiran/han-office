@@ -4,7 +4,7 @@
 //   window.LIMIT = { <pool>: { oturum, hafta, ... } }   (remaining %, optional)
 //   window.BITEN = [{ ne, kim, zaman }]                  (finished items, optional)
 //   window.MOLA  = { <pool>: true }                      (optional sibling mola.js)
-// Output: normalised workers { id, ad, model, durum: 'calis'|'bos'|'uyku', satir, gorev, oda, karakter }
+// Output: normalised workers { id, ad, model, durum: 'calis'|'bos'|'uyku'|'kafe', mekan, satir, gorev, oda, karakter }
 // plus events { tip: 'bitti', id } when someone finishes a job.
 
 import { AYAR } from './ayar.js';
@@ -30,18 +30,28 @@ export function normalize(ofis, limit = {}, mola = {}) {
       const st = `${w.state || ''}`.toLowerCase();
       const plain = `${w.plain || ''}`.trim();
       let durum = 'bos';
+      let mekan = null;
       if (CALISAN.has(st)) durum = 'calis';
+      else if (st === 'kafe' || st === 'cafe') {
+        durum = 'kafe';
+        mekan = w.mekan === 'waffle' ? 'waffle' : 'kahve';
+      }
       else if (UYKU.has(st) || /^yurtta\b/i.test(plain)) durum = 'uyku';
       else {
+        // weekly limit gone -> dorm; session limit low or a break -> café (Codex: waffle, others: coffee)
         const h = havuz(w), l = (h && limit[h]) || {};
         if (l.hafta != null && l.hafta <= 0) durum = 'uyku';
-        else if (h && (mola[h] === true || (l.oturum != null && ESIK[h] != null && l.oturum <= ESIK[h]))) durum = 'uyku';
+        else if (h && (mola[h] === true || (l.oturum != null && ESIK[h] != null && l.oturum <= ESIK[h]))) {
+          durum = 'kafe';
+          mekan = h === 'codex' ? 'waffle' : 'kahve';
+        }
       }
       return {
         id: String(w.id),
         ad: w.name || w.ad || String(w.id),
         model: w.model || '',
         durum,
+        mekan,
         hamDurum: st,
         satir: plain && !/^yurtta$/i.test(plain) ? plain : '',
         gorev: w.task && w.task !== '—' ? w.task : '',
@@ -167,8 +177,9 @@ export class VeriKaynagi {
       } else if (w.durum === 'bos') {
         w.durum = p < 0.6 ? 'calis' : p < 0.8 ? 'uyku' : 'bos';
       } else {
-        w.durum = p < 0.55 ? 'bos' : 'uyku';
+        w.durum = p < 0.55 ? 'bos' : p < 0.8 ? 'kafe' : 'uyku';
       }
+      if (w.durum === 'kafe') w.mekan = r() < 0.5 ? 'kahve' : 'waffle';
       if (w.durum === 'calis' && satirlar.calis) w.satir = sec(satirlar.calis);
       if (w.durum !== 'calis') w.satir = '';
       this.yay(isciler.map((x) => ({ ...x })));

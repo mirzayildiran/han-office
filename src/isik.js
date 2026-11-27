@@ -13,8 +13,8 @@ const GORUNUM = {
   gunbatimi: {
     hdri: 'venice_sunset_2k', envYogun: 1.0, envDon: -1.1,
     gunes: { renk: 0xffa25a, guc: 7, yer: [9, 7.5, -38] },
-    gok: [0x9b7fc0, 0x6a3a1a, 1.0],
-    arka: 0x120c0a, siluetGuc: 1.25, lambaCarpan: 1.0, sergi: 1.0,
+    gok: [0xffc49a, 0x5a3020, 0.7],
+    arka: 0x120c0a, siluetGuc: 1.35, lambaCarpan: 1.0, sergi: 1.0,
   },
   gece: {
     hdri: 'rooftop_night_2k', envYogun: 0.35, envDon: 0,
@@ -62,6 +62,7 @@ export async function isikKur({ renderer, sahne, kamera, ofisVerisi }) {
     const uzak = kamera.position.distanceTo(p) / kamera.position.distanceTo(merkez);
     const genis = OLCU.XD * 2 * uzak * 2.1;
     arkaPlan.position.copy(p);
+    arkaPlan.position.y -= genis * 0.035; // horizon a bit lower in the window: more sky
     arkaPlan.scale.set(genis, genis / 4, 1);
   }
 

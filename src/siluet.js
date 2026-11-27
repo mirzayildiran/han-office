@@ -108,7 +108,7 @@ export function siluetDokusu(mod = 'gunbatimi') {
   c.height = H;
   const ctx = c.getContext('2d');
   const ufuk = H * UFUK;
-  const gunesX = W * 0.6;
+  const gunesX = W * 0.565;
 
   // sky
   ctx.fillStyle = gece
@@ -169,22 +169,22 @@ export function siluetDokusu(mod = 'gunbatimi') {
   ctx.fillRect(0, ufuk, W, H - ufuk);
 
   // historic peninsula (left) and Galata (right): mid-ground silhouettes
-  const ortaRenk = gece ? '#0a0b18' : '#3a2847';
+  const ortaRenk = gece ? '#0a0b18' : '#2a1b35';
   const yarim = ufuk + 26;
   ctx.save();
   ctx.beginPath();
-  ctx.rect(0, 0, W * 0.56, H);
+  ctx.rect(0, 0, W * 0.53, H);
   ctx.clip();
   sehir(ctx, r, yarim, 34, ortaRenk, gece ? 4200 : 2200, gece ? 'rgba(255,196,120,A)' : 'rgba(255,206,140,A)', 1);
   ctx.restore();
   const camiIsik = gece ? 'rgba(255,214,150,0.95)' : null;
-  const camiRenk = gece ? '#2c2232' : '#34253f';
-  cami(ctx, W * 0.14, yarim - 46, 0.62, 4, camiRenk, camiIsik);
-  cami(ctx, W * 0.31, yarim - 50, 0.56, 6, camiRenk, camiIsik);
-  cami(ctx, W * 0.47, yarim - 36, 0.4, 4, camiRenk, camiIsik);
+  const camiRenk = gece ? '#2c2232' : '#241731';
+  cami(ctx, W * 0.315, yarim - 52, 0.95, 4, camiRenk, camiIsik);
+  cami(ctx, W * 0.42, yarim - 56, 0.85, 6, camiRenk, camiIsik);
+  cami(ctx, W * 0.49, yarim - 34, 0.5, 2, camiRenk, camiIsik);
   if (gece) {
     // floodlight glow on mosques
-    for (const [x, y] of [[0.14, -80], [0.31, -85], [0.47, -60]]) {
+    for (const [x, y] of [[0.315, -110], [0.42, -115], [0.49, -70]]) {
       const g = ctx.createRadialGradient(W * x, yarim + y, 5, W * x, yarim + y, 100);
       g.addColorStop(0, 'rgba(255,190,110,0.3)');
       g.addColorStop(1, 'rgba(255,190,110,0)');
@@ -195,11 +195,11 @@ export function siluetDokusu(mod = 'gunbatimi') {
   // Galata side
   ctx.save();
   ctx.beginPath();
-  ctx.rect(W * 0.66, 0, W * 0.34, H);
+  ctx.rect(W * 0.6, 0, W * 0.4, H);
   ctx.clip();
   sehir(ctx, r, yarim + 10, 52, ortaRenk, gece ? 3000 : 1500, gece ? 'rgba(255,196,120,A)' : 'rgba(255,206,140,A)', 1.1);
   ctx.restore();
-  galata(ctx, W * 0.83, yarim - 44, 0.58, gece ? '#3a2a2a' : '#3c2a3c', gece ? 'rgba(255,210,140,0.95)' : 'rgba(255,200,120,0.75)');
+  galata(ctx, W * 0.68, yarim - 52, 0.85, gece ? '#3a2a2a' : '#3c2a3c', gece ? 'rgba(255,210,140,0.95)' : 'rgba(255,200,120,0.75)');
 
   // reflections: sun glitter + city light streaks
   ctx.save();
@@ -239,9 +239,9 @@ export function siluetDokusu(mod = 'gunbatimi') {
     ctx.fillStyle = 'rgba(255,220,180,0.18)';
     ctx.fillRect(x - 46 * s, y + 11 * s, 92 * s, 22 * s);
   };
-  vapur(W * 0.52, ufuk + 90, 0.8);
-  vapur(W * 0.72, ufuk + 48, 0.45);
-  vapur(W * 0.22, ufuk + 150, 1.0);
+  vapur(W * 0.5, ufuk + 80, 0.9);
+  vapur(W * 0.62, ufuk + 46, 0.5);
+  vapur(W * 0.36, ufuk + 140, 1.0);
 
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
