@@ -83,10 +83,10 @@ Claude Code oturumlarının, döküm zaman damgalarını beklemeden anında etki
 {
   "hooks": {
     "UserPromptSubmit": [
-      { "matcher": "", "hooks": [{ "type": "command", "command": "/path/to/han-office/komuta/han-olay.sh basla" }] }
+      { "matcher": "", "hooks": [{ "type": "command", "command": "/path/to/han-ofis/komuta/han-olay.sh basla" }] }
     ],
     "Stop": [
-      { "matcher": "", "hooks": [{ "type": "command", "command": "/path/to/han-office/komuta/han-olay.sh dur" }] }
+      { "matcher": "", "hooks": [{ "type": "command", "command": "/path/to/han-ofis/komuta/han-olay.sh dur" }] }
     ]
   }
 }
