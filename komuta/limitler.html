@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Limitler · Kontrol Kulesi · Han</title>
+  <link rel="stylesheet" href="kule.css">
+  <script src="ortak.js" defer></script>
+  <script src="cekirdek.js" defer></script>
+  <script src="limitler.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#ana-icerik">İçeriğe geç</a>
+  <div class="kule-kabuk">
+    <aside class="kule-ray" data-gezinme="limitler"></aside>
+    <div class="kule-ana">
+      <header class="ust-serit">
+        <div class="ust-baslik-grup">
+          <h1>Limitler · Kapasite & Darboğaz Radarı</h1>
+          <p class="ust-alt-not">Model kotalarında yüksek yüzde daha rahattır; Bu Mac ölçümünde yüksek yüzde yüke işaret eder.</p>
+        </div>
+        <div class="ust-sag">
+          <span class="etiket mono" id="veri-saati">Veri bekleniyor…</span>
+          <a class="btn" href="komuta.html">Komuta’da tazele</a>
+        </div>
+      </header>
+      <section class="karar-bandi" id="ozet-bant" aria-label="Anlık kapasite kararı"></section>
+      <main id="ana-icerik" class="limit-kokpit">
+        <section aria-label="Yapay zekâ model kotaları">
+          <div class="bolum-ust">
+            <h2>Model Kotaları (Kalan %)</h2>
+            <span class="etiket">Eşik: %20 altı uyarı · %10 altı kritik</span>
+          </div>
+          <div class="kota-panel-liste" id="kota-alan"></div>
+        </section>
+        <aside class="mac-telemetri" id="mac-alan" aria-label="Bu Mac donanım telemetrisi"></aside>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

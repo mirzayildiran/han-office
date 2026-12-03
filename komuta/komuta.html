@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Komuta · Kontrol Kulesi · Han</title>
+  <link rel="stylesheet" href="kule.css">
+  <script src="ortak.js" defer></script>
+  <script src="cekirdek.js" defer></script>
+  <script src="komuta-panel.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#ana-icerik">İçeriğe geç</a>
+  <div class="kule-kabuk">
+    <aside class="kule-ray" data-gezinme="komuta"></aside>
+    <div class="kule-ana kule-komuta">
+      <header class="ust-serit">
+        <div class="ust-baslik-grup">
+          <h1>Komuta · Canlı Kokpit</h1>
+          <span class="etiket" id="kopru-durum">Bağlantı denetleniyor…</span>
+        </div>
+        <div class="ust-sag">
+          <button id="limit-tazele" type="button">Limitleri tazele</button>
+          <button id="izin" type="button" hidden>Bildirimleri aç</button>
+        </div>
+      </header>
+      <p id="bildirim" class="duyuru-bandi" role="status" hidden></p>
+
+      <main id="ana-icerik" class="komuta-kokpit">
+        <!-- Sol sütun: Oturumlar + Hızlı Nabız -->
+        <aside class="komuta-oturum-kolon" aria-label="Sohbet oturumları">
+          <div class="bolum-ust">
+            <h2>Oturumlar</h2>
+          </div>
+          <div id="oturumlar" class="kisi-filtre-liste"></div>
+          <button id="oturum-yeni" type="button" class="birincil">+ Yeni oturum</button>
+
+          <div class="kokpit-nabiz">
+            <span class="karar-etiket">Anlık Durum</span>
+            <div class="nabiz-satir"><span>Aktif işçi</span><span class="nabiz-deger" id="kokpit-aktif">—</span></div>
+            <div class="nabiz-satir"><span>Kabul bekleyen</span><span class="nabiz-deger" id="kokpit-kabul">—</span></div>
+            <div class="nabiz-satir"><span>GLM kuyruğu</span><span class="nabiz-deger" id="kokpit-glm">—</span></div>
+          </div>
+        </aside>
+
+        <!-- Orta sütun: Canlı Sohbet -->
+        <section class="komuta-sohbet-kolon" aria-label="Şef ve işçi sohbeti">
+          <div class="sohbet-baslik">
+            <div>
+              <strong id="oturum-ad">Oturum açılıyor…</strong>
+              <div class="ust-alt-not" id="oturum-bilgi"></div>
+            </div>
+            <button id="sohbet-durdur" type="button" disabled>Durdur</button>
+          </div>
+          <div id="gecmis" class="sohbet-akisi" role="log" aria-live="off" aria-label="Sohbet geçmişi" tabindex="0"></div>
+          <form id="mesaj-form" class="sohbet-girdi">
+            <label class="sr-only" for="mesaj">Mesaj yaz</label>
+            <textarea id="mesaj" name="metin" rows="2" required placeholder="Şef’e yazın veya PNG/JPG/WebP/PDF bırakın…"></textarea>
+            <div id="ekler" class="filtre-cubugu" aria-live="polite" hidden></div>
+            <div class="mesaj-alt">
+              <label class="btn ek-dugmesi">
+                Dosya ekle
+                <input id="ek-sec" type="file" accept=".png,.jpg,.jpeg,.webp,.pdf" multiple>
+              </label>
+              <button type="submit" class="birincil">Gönder</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Sağ sütun: Sekmeli Operasyon Çekmecesi -->
+        <aside class="komuta-sag-kolon" aria-label="Operasyon ve dağıtım çekmecesi">
+          <div class="sag-sekmeler" role="tablist" aria-label="Komuta bölmeleri">
+            <button type="button" role="tab" data-sekme="aktif" id="sekme-aktif" aria-controls="panel-aktif" aria-selected="true">Aktif & Kabul</button>
+            <button type="button" role="tab" data-sekme="yeni" id="sekme-yeni" aria-controls="panel-yeni" tabindex="-1" aria-selected="false">Yeni İş</button>
+            <button type="button" role="tab" data-sekme="canli" id="sekme-canli" aria-controls="panel-canli" tabindex="-1" aria-selected="false">Canlı</button>
+            <button type="button" role="tab" data-sekme="cikti" id="sekme-cikti" aria-controls="panel-cikti" tabindex="-1" aria-selected="false">Çıktı</button>
+          </div>
+
+          <div class="sag-icerik" id="panel-aktif" aria-labelledby="sekme-aktif" role="tabpanel">
+            <section>
+              <div class="bolum-ust"><h2>Çalışan İşçiler</h2></div>
+              <div id="calisan-liste" class="sahne-bantlar"></div>
+            </section>
+            <section>
+              <div class="bolum-ust"><h2>Kabul Bekleyenler</h2></div>
+              <div id="kabul-liste" class="sahne-bantlar"></div>
+            </section>
+            <section>
+              <div class="bolum-ust">
+                <h2>GLM Kuyruğu</h2>
+                <div class="filtre-cubugu">
+                  <button id="glm-baslat" type="button">Başlat</button>
+                  <button id="glm-durdur" type="button">Durdur</button>
+                </div>
+              </div>
+              <p id="glm-bos" class="ust-alt-not"></p>
+              <ol id="glm-liste" class="sahne-bantlar"></ol>
+            </section>
+          </div>
+
+          <div class="sag-icerik" id="panel-yeni" aria-labelledby="sekme-yeni" role="tabpanel" hidden>
+            <section>
+              <div class="bolum-ust"><h2>Yeni İşçi Başlat</h2></div>
+              <form id="isci-form" class="form-grup">
+                <label>Dal adı<input name="dal" required pattern="[a-z0-9][a-z0-9\-]{1,40}" placeholder="ornek-is"></label>
+                <div class="form-ikili">
+                  <label>Seviye<select name="seviye"><option value="basit">Basit</option><option value="orta" selected>Orta</option><option value="ust">Üst</option></select></label>
+                  <label>Model<select name="model"><option value="">Seviyeye göre</option><option value="gpt-6-luna">Luna</option><option value="gpt-6.2-sol">Sol</option><option value="gpt-6.2-astra">Astra</option><option value="glm-5.3">GLM 5.3</option></select></label>
+                </div>
+                <label>Hedef<textarea name="hedef" rows="2" required></textarea></label>
+                <div class="form-ikili">
+                  <label>Kapsam<input name="kapsam" placeholder="Değişecek yollar" required></label>
+                  <label>Testler<input name="testler" placeholder="npm test" required></label>
+                </div>
+                <label>Bitti ölçütü<textarea name="bitti" rows="2" required></textarea></label>
+                <details>
+                  <summary class="brif-ozet">Brif ayrıntıları</summary>
+                  <label class="form-aralik">Ek kısıtlar ve notlar<textarea name="ayrinti" rows="2"></textarea></label>
+                </details>
+                <button class="birincil" type="submit">İşçiyi başlat</button>
+              </form>
+            </section>
+
+            <section class="islem-bolumu">
+              <div class="bolum-ust"><h2>Claude Arka Plan İşi</h2></div>
+              <form id="claude-form" class="form-grup">
+                <div class="form-ikili">
+                  <label>Model<select name="model"><option value="opus">Opus</option><option value="sonnet">Sonnet</option><option value="haiku">Haiku</option></select></label>
+                  <label class="onay-kutu"><input type="checkbox" name="yazabilir"> Worktree’de düzenleyebilir</label>
+                </div>
+                <label>İstem<textarea name="istem" rows="2" required></textarea></label>
+                <button type="submit">Arka planda başlat</button>
+              </form>
+            </section>
+
+            <section class="islem-bolumu">
+              <div class="bolum-ust"><h2>Şefe Not Bırak</h2></div>
+              <form id="not-form" class="form-grup">
+                <label>Not metni<textarea name="metin" rows="2" required></textarea></label>
+                <button type="submit">Notu bırak</button>
+              </form>
+            </section>
+
+            <section class="islem-bolumu">
+              <div class="bolum-ust"><h2>GLM Kuyruğuna Ekle</h2></div>
+              <form id="glm-form" class="form-grup">
+                <div class="form-ikili">
+                  <label>Dal adı<input name="dal" required></label>
+                  <label>Dosya yolları<input name="yol" required></label>
+                </div>
+                <label>Brif<textarea name="brif" rows="3" required></textarea></label>
+                <button type="submit">Kuyruğa ekle</button>
+              </form>
+            </section>
+          </div>
+
+          <div class="sag-icerik" id="panel-canli" aria-labelledby="sekme-canli" role="tabpanel" hidden>
+            <section>
+              <div class="bolum-ust">
+                <h2>Dağıtım Kapısı</h2>
+                <span class="etiket danger">Önizleme ve onay</span>
+              </div>
+              <p class="ust-alt-not">Tüm canlı işlemler önce önizleme döker, ardından kırmızı onay penceresi açar.</p>
+              <div class="filtre-cubugu form-aralik">
+                <button id="push" type="button" class="tehlikeli">Push önizle</button>
+                <button id="deploy" type="button" class="tehlikeli">Deploy önizle</button>
+              </div>
+            </section>
+
+            <section class="islem-bolumu">
+              <div class="bolum-ust"><h2>SQL Kanıtı</h2></div>
+              <form id="sql-form" class="form-grup">
+                <label>Hedef proje<select name="hedef"><option value="test">Test (varsayılan)</option><option value="canli">Canlı</option></select></label>
+                <label>Test dosyası<input name="test" placeholder="supabase/tests/…" required></label>
+                <label>Migration (isteğe bağlı)<input name="migration" placeholder="supabase/migrations/…"></label>
+                <button type="submit">SQL kanıtını önizle</button>
+              </form>
+            </section>
+
+            <section class="islem-bolumu">
+              <div class="bolum-ust"><h2>Migration Yedek & Test</h2></div>
+              <p class="ust-alt-not">Canlı yedeği alınır ve dosya önce test projesine uygulanır.</p>
+              <form id="migration-form" class="form-grup form-aralik">
+                <label>Migration dosyası<input name="migration" placeholder="supabase/migrations/…" required></label>
+                <button type="submit">Yedek ve testi önizle</button>
+              </form>
+            </section>
+          </div>
+
+          <div class="sag-icerik" id="panel-cikti" aria-labelledby="sekme-cikti" role="tabpanel" hidden>
+            <details id="cikti-panel" hidden>
+              <summary id="cikti-baslik">İşlem çıktısı</summary>
+              <pre id="cikti" class="kod-pre"></pre>
+            </details>
+            <section>
+              <div class="bolum-ust"><h2>İşlemler</h2></div>
+              <div class="sahne-bantlar" id="is-listesi"></div>
+            </section>
+            <section>
+              <div class="bolum-ust"><h2>Son İşlem Günlüğü</h2></div>
+              <pre id="gunluk" class="kod-pre">Günlük yükleniyor…</pre>
+            </section>
+          </div>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <!-- Diyaloglar -->
+  <dialog id="onay" class="tehlike" aria-labelledby="onay-baslik">
+    <h2 id="onay-baslik">İşlemi Onayla</h2>
+    <ul id="onay-dokum"></ul>
+    <form method="dialog" class="diyalog-alt form-aralik">
+      <button value="vazgec" autofocus>Vazgeç</button>
+      <button value="onayla" class="tehlikeli">Onayla ve çalıştır</button>
+    </form>
+  </dialog>
+
+  <dialog id="rapor" aria-labelledby="rapor-baslik">
+    <div class="bolum-ust">
+      <h2 id="rapor-baslik">İşçi Raporu</h2>
+      <form method="dialog"><button>Kapat</button></form>
+    </div>
+    <pre id="rapor-metin" class="kod-pre"></pre>
+    <form id="diff-form" class="form-grup form-aralik">
+      <label>Tek dosyanın farkı<input name="dosya" list="rapor-dosyalar" required placeholder="dosya/yolu"></label>
+      <datalist id="rapor-dosyalar"></datalist>
+      <button type="submit">Farkı göster</button>
+    </form>
+    <pre id="diff-cikti" class="kod-pre form-aralik" hidden></pre>
+  </dialog>
+
+  <dialog id="kabul" aria-labelledby="kabul-baslik">
+    <h2 id="kabul-baslik">Kabul Et</h2>
+    <form id="kabul-form" class="form-grup">
+      <label>Kayıt mesajı<input name="mesaj" required maxlength="300"></label>
+      <label>Codex modeli<select name="model"><option value="">İş kaydından bul</option><option value="gpt-6-luna">Luna</option><option value="gpt-6.2-sol">Sol</option><option value="gpt-6.2-astra">Astra</option><option value="glm-5.3">GLM 5.3</option></select></label>
+      <div class="diyalog-alt">
+        <button type="button" data-kapat="kabul">Vazgeç</button>
+        <button type="submit" class="birincil">Dosyaları önizle</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="yeni" aria-labelledby="yeni-baslik">
+    <h2 id="yeni-baslik">Yeni Oturum</h2>
+    <form id="oturum-form" class="form-grup">
+      <label>Oturum adı<input name="ad" required maxlength="40"></label>
+      <div class="form-ikili">
+        <label>Model<select name="model"><option value="opus">Opus</option><option value="sonnet">Sonnet</option><option value="haiku">Haiku</option></select></label>
+        <label>İzin<select name="izin"><option value="plan">Plan</option><option value="auto">Otomatik</option><option value="acceptEdits">Düzenlemeleri kabul et</option></select></label>
+      </div>
+      <label>Çalışma klasörü<input name="cwd" placeholder="Boşsa ana proje klasörü"></label>
+      <div class="diyalog-alt">
+        <button type="button" data-kapat="yeni">Vazgeç</button>
+        <button type="submit" class="birincil">Oturumu aç</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

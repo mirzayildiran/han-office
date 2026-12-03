@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bitenler · Kontrol Kulesi · Han</title>
+  <link rel="stylesheet" href="kule.css">
+  <script src="ortak.js" defer></script>
+  <script src="cekirdek.js" defer></script>
+  <script src="bitenler.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#ana-icerik">İçeriğe geç</a>
+  <div class="kule-kabuk">
+    <aside class="kule-ray" data-gezinme="bitenler"></aside>
+    <div class="kule-ana">
+      <header class="ust-serit">
+        <div class="ust-baslik-grup">
+          <h1>Bitenler · Teslimat Akışı</h1>
+          <p class="ust-alt-not">Faz kapanışları ve canlıya çıkışlar vurgulu şeritte; günlere ve kişilere göre anlık tarama.</p>
+        </div>
+        <div class="ust-sag">
+          <div class="filtre-cubugu" id="tur-filtre" role="group" aria-label="Teslim türü filtresi"></div>
+        </div>
+      </header>
+      <section class="karar-bandi" id="ozet-bant" aria-label="Teslimat özeti"></section>
+      <main id="ana-icerik" class="biten-govde">
+        <aside class="biten-filtre-kolon" aria-label="Arama ve kişi filtresi">
+          <div class="form-grup">
+            <label for="biten-ara">Kayıtlarda ara (/)</label>
+            <input id="biten-ara" type="search" placeholder="Örn. Firebase, Faz 9, test…">
+          </div>
+          <div>
+            <div class="bolum-ust"><h2>Kişi / Model</h2></div>
+            <div class="kisi-filtre-liste" id="kisi-liste"></div>
+          </div>
+        </aside>
+        <div class="biten-akis-kolon" id="akis-alan"></div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

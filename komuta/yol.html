@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yol · Kontrol Kulesi · Han</title>
+  <link rel="stylesheet" href="kule.css">
+  <script src="ortak.js" defer></script>
+  <script src="cekirdek.js" defer></script>
+  <script src="yol-panel.js" defer></script>
+  <style>
+    @property --n { syntax: "<integer>"; inherits: false; initial-value: 0; }
+    .yol {
+      --yuzey: var(--bg-panel); --yuzey2: var(--bg-hover); --cizgi: var(--line);
+      --yazi: var(--text); --yazi2: var(--text-2); --soluk: var(--muted);
+      --turuncu: #ff6a1a; --turuncu-yazi: #ff8c42; --limon: #c7ff00; --siyah: #0b0f14;
+      --cikis: cubic-bezier(0.23, 1, 0.32, 1);
+      --yuvarlak: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+      padding: 28px 28px 64px;
+    }
+    .yol .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .yol h1, .yol h2, .yol p { margin: 0; }
+    .yol strong { font-weight: 650; }
+    .yol .izgara { max-width: 1120px; display: grid; gap: 40px; }
+    @media (min-width: 960px) {
+      .yol .izgara { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 60px; align-items: start; }
+    }
+    .yol .sol { display: grid; gap: 28px; }
+    .yol .ustyazi { color: var(--yazi2); font-size: 15px; }
+    .yol h1 { font: 800 clamp(38px, 6vw, 60px)/1.02 var(--yuvarlak); letter-spacing: -0.03em; margin: 8px 0 12px; text-wrap: balance; }
+    .yol .aciklama { color: var(--yazi2); font-size: 16px; max-width: 34ch; text-wrap: pretty; }
+    .yol .simdi { display: flex; gap: 12px; align-items: baseline; margin-top: 18px; font-size: 15px; color: var(--yazi2); }
+    .yol .simdi strong { color: var(--yazi); }
+    .yol .nabiz { position: relative; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--turuncu); transform: translateY(-1px); }
+    .yol .nabiz::after, .yol .d-suruyor > .dugum::after {
+      content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--turuncu);
+      animation: nabiz 2.4s var(--cikis) infinite;
+    }
+    @keyframes nabiz { 0% { transform: scale(1); opacity: 0.7; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
+    .yol .ilerleme { margin-top: 24px; }
+    .yol .rakam { display: flex; align-items: baseline; gap: 10px; }
+    .yol .yuzde {
+      counter-reset: n var(--n);
+      font: 800 56px/1 var(--yuvarlak); letter-spacing: -0.03em; color: var(--turuncu-yazi);
+      font-variant-numeric: tabular-nums; animation: say 1000ms var(--cikis) 200ms both;
+    }
+    .yol .yuzde::after { content: "%" counter(n); }
+    @keyframes say { from { --n: 0; } }
+    .yol .tamam { font: 700 20px/1 var(--yuvarlak); color: var(--yazi2); }
+    .yol .cubuk { margin-top: 12px; height: 12px; border-radius: 999px; background: var(--yuzey2); overflow: hidden; }
+    .yol .cubuk span {
+      display: block; height: 100%; border-radius: inherit; background: var(--turuncu);
+      transform-origin: left center; transform: scaleX(var(--p));
+      animation: dol 1000ms var(--cikis) 200ms both;
+    }
+    @keyframes dol { from { transform: scaleX(0); } }
+    .yol .dipnot { margin-top: 10px; font-size: 14px; color: var(--yazi2); font-variant-numeric: tabular-nums; }
+    .yol .senin {
+      border: 1.5px solid var(--turuncu); border-radius: 18px; padding: 18px 18px 8px;
+      background: color-mix(in srgb, var(--turuncu) 7%, var(--yuzey));
+    }
+    .yol .senin h2 { font: 750 20px/1.15 var(--yuvarlak); letter-spacing: -0.01em; }
+    .yol .senin .sakin { color: var(--yazi2); font-size: 14px; margin-top: 6px; }
+    .yol .senin ul { list-style: none; margin: 12px 0 0; padding: 0; }
+    .yol .senin li { display: grid; grid-template-columns: 20px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid color-mix(in srgb, var(--turuncu) 22%, transparent); }
+    .yol .senin li p { color: var(--yazi2); font-size: 14px; margin-top: 2px; }
+    .yol .kutu { width: 18px; height: 18px; border-radius: 6px; border: 2px solid var(--turuncu); margin-top: 2px; }
+    .yol .yolbaslik { font: 750 14px/1 var(--yuvarlak); color: var(--yazi2); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .yol .duraklar { list-style: none; margin: 0; padding: 0; }
+    .yol .durak { position: relative; padding: 0 0 10px 44px; }
+    .yol .durak::before { content: ""; position: absolute; left: 13px; top: 36px; bottom: -2px; width: 2px; border-radius: 2px; background: var(--cizgi); }
+    .yol .durak:last-child::before { display: none; }
+    .yol .d-bitti::before, .yol .d-suruyor::before { background: var(--turuncu); }
+    .yol .d-suruyor::before { background: linear-gradient(var(--turuncu), var(--cizgi) 70%); }
+    .yol .dugum {
+      position: absolute; left: 0; top: 10px; width: 28px; height: 28px; border-radius: 50%;
+      display: grid; place-items: center; border: 2px solid var(--soluk); background: var(--bg); color: var(--siyah);
+    }
+    .yol .d-bitti > .dugum { background: var(--turuncu); border-color: var(--turuncu); }
+    .yol .d-suruyor > .dugum { border: 3px solid var(--turuncu); top: 14px; }
+    .yol .d-suruyor > .dugum::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--turuncu); }
+    .yol .d-bekliyor > .dugum { border-style: dashed; }
+    .yol summary { list-style: none; cursor: pointer; }
+    .yol summary::-webkit-details-marker { display: none; }
+    .yol .ok { color: var(--soluk); transition: transform 200ms var(--cikis); flex: none; }
+    .yol details[open] > summary > .ok { transform: rotate(90deg); }
+    .yol .durak > details > summary { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; min-height: 44px; padding: 6px 0; }
+    .yol .durak > details > summary > .ok { grid-row: 1 / span 2; grid-column: 2; }
+    .yol .fazad, .yol .fazozet { grid-column: 1; }
+    .yol .fazad { font: 700 19px/1.2 var(--yuvarlak); }
+    .yol .fazozet { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13.5px; color: var(--yazi2); margin-top: 2px; }
+    .yol .d-sirada .fazad, .yol .d-bekliyor .fazad { color: var(--yazi2); }
+    .yol .d-sirada .fazozet, .yol .d-bekliyor .fazozet { color: var(--soluk); }
+    .yol .fazaciklama { color: var(--yazi2); font-size: 14.5px; margin: 4px 0 8px; max-width: 52ch; }
+    .yol .d-suruyor > details { background: var(--yuzey); border: 1px solid var(--line); border-radius: 18px; padding: 10px 18px 8px; margin: 0 0 14px -4px; }
+    .yol .d-suruyor .fazad { font-size: 22px; }
+    .yol .d-suruyor .fazaciklama { color: var(--yazi); }
+    .yol .adimlar { list-style: none; margin: 4px 0 8px; padding: 0; }
+    .yol .adim > summary { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 44px; padding: 6px 0; border-top: 1px solid var(--cizgi); }
+    .yol .adim > summary > .rozet { grid-column: 3; grid-row: 1; }
+    .yol .adim > summary > .ok { grid-column: 4; grid-row: 1; }
+    .yol .adimlar > li:first-child .adim > summary { border-top: 0; }
+    .yol .adim .baslik { font-size: 15px; line-height: 1.35; }
+    .yol .a-sirada .baslik, .yol .a-bekliyor .baslik { color: var(--yazi2); }
+    .yol .icerik { padding: 0 24px 12px 32px; color: var(--yazi2); font-size: 14px; }
+    .yol .icerik .tarih { margin-top: 6px; font-size: 12.5px; color: var(--soluk); }
+    .yol .isaret { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--soluk); color: var(--siyah); }
+    .yol .i-bitti { background: var(--limon); border-color: var(--limon); }
+    .yol .i-suruyor { border-color: var(--turuncu); }
+    .yol .i-suruyor::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--turuncu); }
+    .yol .i-sahip { border-color: var(--turuncu); background: color-mix(in srgb, var(--turuncu) 18%, transparent); }
+    .yol .i-bekliyor { border-style: dashed; }
+    .yol .rozet { font-size: 12px; font-weight: 600; line-height: 1; padding: 5px 9px; border-radius: 999px; white-space: nowrap; }
+    .yol .r-suruyor { background: var(--turuncu); color: var(--siyah); }
+    .yol .r-sahip { border: 1.5px solid var(--turuncu); color: var(--turuncu-yazi); padding: 4px 8px; }
+    .yol .r-bekliyor { border: 1.5px dashed var(--soluk); color: var(--yazi2); padding: 4px 8px; }
+    .yol .guncel { margin: 18px 0 0 44px; font-size: 13px; color: var(--soluk); }
+    .yol .canli-kutu { display: flex; flex-wrap: wrap; gap: 6px; }
+    .yol .durak > details > summary .canli-kutu { grid-column: 1; margin-top: 6px; }
+    .yol .adim > summary .canli-kutu { grid-column: 2 / -1; grid-row: 2; margin-top: 2px; }
+    .yol .canli-rozet {
+      display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+      border: 1.5px solid color-mix(in srgb, var(--limon) 55%, transparent);
+      background: color-mix(in srgb, var(--limon) 10%, transparent);
+      color: var(--yazi); border-radius: 999px; padding: 4px 9px; font: 600 12px/1.2 var(--yuvarlak);
+    }
+    .yol .canli-rozet strong { color: var(--limon); font-weight: 700; }
+    .yol .canli-model, .yol .canli-is { color: var(--yazi2); }
+    .yol .canli-is { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .yol .baska { max-width: 1120px; margin: 36px 0 0; border-top: 1px solid var(--cizgi); padding-top: 18px; }
+    .yol .baska h2 { font: 700 17px/1.2 var(--yuvarlak); color: var(--yazi); }
+    .yol .baska ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+    .yol .baska li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--yazi2); font-size: 14px; }
+    .yol .baska strong { color: var(--yazi); }
+    .yol .uyari { margin: 18px 0 0; color: var(--turuncu-yazi); font-size: 13.5px; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#ana-icerik">İçeriğe geç</a>
+  <div class="kule-kabuk">
+    <aside class="kule-ray" data-gezinme="yol"></aside>
+    <div class="kule-ana">
+      <header class="ust-serit">
+        <div class="ust-baslik-grup">
+          <h1 id="yol-proje-baslik">Yol Haritası</h1>
+          <p class="ust-alt-not">Faz ve adım ilerlemesi, çalışan işçilerle canlı eşleşir.</p>
+        </div>
+      </header>
+      <main id="ana-icerik" class="yol">
+        <div id="yol-icerik" aria-live="polite"></div>
+        <section class="baska" id="baska" hidden aria-labelledby="baska-baslik">
+          <h2 id="baska-baslik">Şu an başka işlerde</h2>
+          <ul id="baska-liste"></ul>
+        </section>
+        <p class="uyari" id="uyari"></p>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

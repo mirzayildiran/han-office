@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İşçiler · Kontrol Kulesi · Han</title>
+  <link rel="stylesheet" href="kule.css">
+  <script src="ortak.js" defer></script>
+  <script src="cekirdek.js" defer></script>
+  <script src="isciler.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#ana-icerik">İçeriğe geç</a>
+  <div class="kule-kabuk">
+    <aside class="kule-ray" data-gezinme="isciler" data-karne></aside>
+    <div class="kule-ana">
+      <header class="ust-serit">
+        <div class="ust-baslik-grup">
+          <h1>İşçiler · Canlı Sahne</h1>
+          <p class="ust-alt-not">Aktif işçiler üst şeritte, tüm kadro odalara göre düzenlenir. Ayrıntı için bir satır seçin.</p>
+        </div>
+        <div class="ust-sag">
+          <div class="filtre-cubugu" id="durum-filtre" role="group" aria-label="Durum filtresi"></div>
+        </div>
+      </header>
+      <section class="karar-bandi" id="ozet-bant" aria-label="Anlık işçi özeti"></section>
+      <main id="ana-icerik" class="bolunmus-alan">
+        <div class="ana-bolme" id="sahne-alan"></div>
+        <aside class="mufettis" id="mufettis" aria-label="Seçili işçi müfettişi" aria-live="polite"></aside>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

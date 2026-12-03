@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Karne · Kontrol Kulesi · Han</title>
+  <link rel="stylesheet" href="kule.css">
+  <script src="ortak.js" defer></script>
+  <script src="cekirdek.js" defer></script>
+  <script src="karne-karar.js" defer></script>
+  <script src="karne-panel.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#ana-icerik">İçeriğe geç</a>
+  <div class="kule-kabuk">
+    <aside class="kule-ray" data-gezinme="karne" data-karne></aside>
+    <div class="kule-ana">
+      <header class="ust-serit">
+        <div class="ust-baslik-grup">
+          <h1>Karne · Hangi iş kime?</h1>
+          <p class="ust-alt-not" id="karne-kaynak">Brif yazmadan önce iş türünü bulun, önerilen modele verin.</p>
+        </div>
+        <div class="ust-sag">
+          <span class="etiket mono" id="karne-sayac">—</span>
+        </div>
+      </header>
+      <main id="ana-icerik" class="karne-govde">
+        <section aria-labelledby="yon-baslik">
+          <div class="bolum-ust">
+            <h2 id="yon-baslik">Yönlendirme tablosu</h2>
+            <span class="etiket">Satıra basınca adaylar ve son işler açılır</span>
+          </div>
+          <div class="karne-tablo-kap">
+            <table class="karar-tablo" id="yon-tablo">
+              <thead>
+                <tr><th scope="col">İş türü</th><th scope="col">Ver</th><th scope="col">Yedek</th><th scope="col">Kaçın</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="durum-satir" id="karne-durum" role="status">Karne açılıyor…</p>
+        </section>
+
+        <section aria-labelledby="matris-baslik">
+          <div class="bolum-ust">
+            <h2 id="matris-baslik">Model × iş türü</h2>
+            <span class="etiket">Hücre: kabul edilen / toplam iş · soluk hücre az veri</span>
+          </div>
+          <div class="karne-tablo-kap">
+            <table class="matris-tablo" id="matris"></table>
+          </div>
+        </section>
+
+        <section class="okuma-notu" aria-labelledby="okuma-baslik">
+          <h2 id="okuma-baslik">Nasıl hesaplanıyor?</h2>
+          <ul>
+            <li><strong>İş</strong>: bir dalda bir modelin yaptığı iş. Kaynak <code>kayit.tsv</code> (tur, süre, durum), <code>dersler.md</code> model karnesi (şefin düzeltmesi), yapılandırılan işçi klasöründeki <code>&lt;dal&gt;/</code> dosyaları (brif kapsamı, kabul kapısı) ve ana depodaki <code>main</code> birleşmeleri.</li>
+            <li><strong>İş türü</strong> brifteki <code>Kapsam:</code> yollarından çıkar (<code>ios/</code> → Swift, <code>data/</code> → içerik, <code>docs/</code> → belge, yalnız <code>supabase/</code> → SQL…). Brif yoksa dal adına bakılır.</li>
+            <li><strong>Kabul</strong>: son kabul kapısı KABUL ya da şef kabul etti. Şef RET verdiyse, iş başka modele devredildiyse ya da son tur hata ile bittiyse red sayılır. Kota ve limit bitmesi modele yazılmaz.</li>
+            <li><strong>Sıralama</strong>: kabul oranının temkinli alt sınırı (az örnekli %100, çok örnekli %90'ı geçemez); fazladan düzeltme turu ve şefin çok/ret düzeltmesi puan düşürür. <span id="esik-notu"></span></li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

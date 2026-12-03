@@ -1,0 +1,679 @@
+.komuta {
+  accent-color: var(--orange);
+}
+
+.komuta a:not(.dugme) {
+  color: #ffa15f;
+  text-underline-offset: 3px;
+}
+
+/* Başlık satırları ve esnek gruplar */
+.bolum-basligi,
+.satir {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.bolum-basligi {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+/* Düğmeler */
+.komuta button,
+.komuta .dugme,
+dialog button,
+.isci-komuta button,
+.isci-komuta .dugme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text);
+  font: 500 12.5px/1.3 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.komuta button:hover:not(:disabled),
+.komuta .dugme:hover,
+dialog button:hover:not(:disabled),
+.isci-komuta button:hover:not(:disabled),
+.isci-komuta .dugme:hover {
+  background: #323040;
+  border-color: rgba(255, 122, 26, 0.55);
+}
+
+.komuta button:disabled,
+dialog button:disabled,
+.isci-komuta button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.komuta .birincil,
+dialog .birincil {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #16151b;
+  font-weight: 600;
+}
+
+.komuta .birincil:hover:not(:disabled),
+dialog .birincil:hover:not(:disabled) {
+  background: #ff8c38;
+  border-color: #ff8c38;
+}
+
+button.tehlikeli {
+  background: #c53741;
+  border-color: #df545d;
+  color: #fff5f6;
+  font-weight: 600;
+}
+
+button.tehlikeli:hover:not(:disabled) {
+  background: #d8434e;
+  border-color: #eb666f;
+}
+
+/* Duyuru bandı */
+.komuta .duyuru {
+  background: rgba(255, 122, 26, 0.13);
+  border: 1px solid rgba(255, 122, 26, 0.32);
+  color: #ffd9be;
+  padding: 9px 13px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.komuta .duyuru.hata {
+  background: var(--red-soft);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #ffd6da;
+}
+
+/* Sohbet alanı */
+.sohbet-duzen {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  background: var(--surface);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.sohbet-duzen aside {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: #191820;
+  border-right: 1px solid var(--hairline);
+  min-width: 0;
+}
+
+.oturumlar {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.oturumlar button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 6px 10px;
+  min-height: 32px;
+  background: transparent;
+  border-color: transparent;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.oturumlar button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: transparent;
+  color: var(--text);
+}
+
+.oturumlar button[aria-current="true"] {
+  background: var(--orange-soft);
+  border-color: transparent;
+  color: #ffa669;
+  font-weight: 600;
+}
+
+#oturum-yeni {
+  width: 100%;
+  margin-top: auto;
+}
+
+.konusma {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.konusma-basligi {
+  padding: 10px 16px;
+  margin: 0;
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.konusma-kimlik {
+  min-width: 0;
+}
+
+.konusma-kimlik h3 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.konusma-gecmisi {
+  min-height: 16rem;
+  height: min(50vh, 32rem);
+  overflow: auto;
+  padding: 16px;
+  scrollbar-color: var(--line) transparent;
+}
+
+.mesaj {
+  margin-bottom: 14px;
+  max-width: 74ch;
+  min-width: 0;
+  overflow-wrap: break-word;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.mesaj:last-child {
+  margin-bottom: 0;
+}
+
+.mesaj > strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 3px;
+  color: #ffa669;
+}
+
+.mesaj.kullanici {
+  background: var(--chip);
+  border: 1px solid var(--hairline);
+  border-radius: 10px 10px 3px 10px;
+  margin-left: auto;
+  width: fit-content;
+  max-width: min(84%, 66ch);
+  padding: 8px 12px;
+}
+
+.mesaj.kullanici > strong {
+  color: var(--dim);
+}
+
+.mesaj p,
+.mesaj ul,
+.mesaj ol {
+  margin: 0 0 7px;
+}
+
+.mesaj > :last-child,
+.mesaj div > :last-child {
+  margin-bottom: 0;
+}
+
+.mesaj p {
+  white-space: pre-wrap;
+}
+
+.mesaj code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.075);
+}
+
+.mesaj.arac,
+.mesaj.arac-sonuc,
+.mesaj.bitis {
+  margin-bottom: 8px;
+}
+
+.mesaj.arac p,
+.mesaj.bitis p {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.mesaj summary {
+  color: var(--dim);
+  font-size: 12px;
+  min-height: 24px;
+  cursor: pointer;
+}
+
+.mesaj-alani {
+  padding: 12px 16px;
+  background: #191820;
+  border-top: 1px solid var(--hairline);
+}
+
+.mesaj-alani.surukle {
+  outline: 2px dashed var(--orange);
+  outline-offset: -3px;
+}
+
+.mesaj-alt {
+  justify-content: space-between;
+}
+
+.ek-listesi {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+}
+
+.ek-listesi span {
+  font-size: 12px;
+  color: var(--text);
+  max-width: 260px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ek-listesi button {
+  min-height: 24px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+}
+
+/* İş bölümleri ızgarası */
+.komuta-isler {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.komuta-isler > section,
+.cikti-kutu {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+}
+
+.tam-genis {
+  grid-column: 1 / -1;
+}
+
+/* Formlar ve girdiler */
+.komuta form,
+dialog > form:not([method]) {
+  display: grid;
+  gap: 10px;
+}
+
+.alanlar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.alanlar-uclu {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.85fr) minmax(0, 1fr);
+}
+
+.alan-hizali {
+  align-items: end;
+}
+
+.canli {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.canli > form {
+  align-content: start;
+  min-width: 0;
+}
+
+.canli > form + form {
+  padding-left: 20px;
+  border-left: 1px solid var(--hairline);
+}
+
+.komuta label,
+dialog label {
+  display: grid;
+  gap: 5px;
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 0;
+}
+
+label.onay-kutu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.komuta :is(input:not([type="checkbox"]), textarea, select),
+dialog :is(input:not([type="checkbox"]), textarea, select) {
+  box-sizing: border-box;
+  min-height: 36px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  background: #141319;
+  color: var(--text);
+  padding: 7px 10px;
+  font: 13.5px/1.45 var(--font-sans);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.komuta :is(input[name="dal"], input[name="yol"], input[name="test"], input[name="migration"], input[name="cwd"]),
+dialog input[name="dosya"],
+dialog input[name="cwd"] {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.komuta :is(input:not([type="checkbox"]), textarea, select):focus,
+dialog :is(input:not([type="checkbox"]), textarea, select):focus {
+  outline: none;
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(255, 122, 26, 0.18);
+}
+
+.komuta textarea {
+  resize: vertical;
+}
+
+.komuta ::placeholder,
+dialog ::placeholder {
+  color: rgba(170, 165, 183, 0.6);
+}
+
+.form-alt {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 2px;
+}
+
+.ek-dugmesi {
+  position: relative;
+}
+
+.ek-dugmesi input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ek-dugmesi:focus-within {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+/* Kayıt listeleri ve satırlar */
+.kayit-liste {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.kayit-liste > * {
+  padding: 8px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.kayit-liste > :first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.kayit-liste > :last-child {
+  padding-bottom: 0;
+}
+
+.kayit-liste .satir {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+
+.kayit-liste .satir > strong {
+  flex: 1 1 160px;
+  min-width: 0;
+  margin-right: auto;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kayit-liste [draggable="true"] {
+  cursor: grab;
+}
+
+.kayit-liste .hedef {
+  border-top-color: var(--orange);
+}
+
+/* Açılır alanlar ve kod çıktıları */
+.acilir-alan {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+}
+
+.acilir-alan > form {
+  margin-top: 10px;
+}
+
+.komuta summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  cursor: pointer;
+  color: var(--dim);
+  font-size: 12.5px;
+  font-weight: 500;
+  user-select: none;
+}
+
+.komuta summary:hover {
+  color: var(--text);
+}
+
+.cikti-kutu > summary {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.komuta pre,
+dialog pre {
+  margin: 8px 0 0;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline);
+  background: #111016;
+  color: #dedae8;
+  font: 12px/1.5 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 52vh;
+  overflow: auto;
+}
+
+/* Diyalog pencereleri */
+dialog {
+  box-sizing: border-box;
+  width: min(620px, calc(100% - 24px));
+  max-height: min(86vh, 800px);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  overflow-wrap: break-word;
+}
+
+dialog h2 {
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+dialog .bolum-basligi h2 {
+  margin-bottom: 0;
+}
+
+dialog.onay {
+  border-color: rgba(248, 113, 113, 0.5);
+}
+
+dialog::backdrop {
+  background: rgba(10, 9, 14, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+dialog ul {
+  margin: 0 0 16px;
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #dedae8;
+}
+
+dialog li + li {
+  margin-top: 4px;
+}
+
+.diyalog-alt {
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+#diff-form {
+  margin-top: 12px;
+}
+
+.ekran-okuyucu {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.isci-komuta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.form-hatasi {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--red-soft);
+  color: #ffd6da;
+  font-size: 12.5px;
+}
+
+/* Dar pencere: 900 px altı tek sütun */
+@media (max-width: 900px) {
+  .sohbet-duzen,
+  .komuta-isler,
+  .alanlar,
+  .alanlar-uclu,
+  .canli {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sohbet-duzen aside {
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .oturumlar {
+    display: flex;
+    gap: 4px;
+    margin: 0;
+  }
+
+  .oturumlar button,
+  #oturum-yeni {
+    width: auto;
+    margin-top: 0;
+    flex-shrink: 0;
+  }
+
+  .konusma-gecmisi {
+    min-height: 15rem;
+  }
+
+  .canli > form + form {
+    padding-left: 0;
+    padding-top: 16px;
+    border-left: 0;
+    border-top: 1px solid var(--hairline);
+  }
+}
+
+@media (pointer: coarse) {
+  .komuta :is(input:not([type="checkbox"]), textarea, select),
+  dialog :is(input:not([type="checkbox"]), textarea, select) {
+    font-size: 16px;
+  }
+}

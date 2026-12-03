@@ -1,0 +1,116 @@
+{
+  "OFIS": {
+    "workers": [
+      { "id": "sef", "name": "Şef", "model": "Opus 5.5", "state": "calisiyor", "oda": "Şef odası", "task": "Sabah planını ve kabul sırasını yönetiyor", "plain": "Sabah planını yazıyor", "since": 0 },
+      { "id": "ios", "name": "Opus", "model": "Opus 5.5", "state": "test", "oda": "iOS", "task": "Faz 2 · Ayarlar ekranı testleri koşuyor", "plain": "Ayarlar ekranının testini koşuyor", "since": 0 },
+      { "id": "sonnet", "name": "Sonnet", "model": "Sonnet 5.5", "state": "bekliyor", "oda": "Şef odası", "task": "Sırada iş bekliyor", "plain": "", "since": 0 },
+      { "id": "neon", "name": "Neon", "model": "Gemini 4 Neon", "state": "calisiyor", "oda": "Sunucu", "task": "Faz 2 · Bildirim servisi optimizasyonu", "plain": "Bildirim kuyruğunu hızlandırıyor", "since": 0 },
+      { "id": "codex", "name": "Sol", "model": "GPT-6.2 Sol", "state": "calisiyor", "oda": "Sunucu", "task": "Dal: api-bildirim", "plain": "Bildirim ucunu canlıya hazırlıyor", "dal": "api-bildirim", "since": 0 },
+      { "id": "astra", "name": "Astra", "model": "GPT-6.2 Astra", "state": "bekliyor", "oda": "Sunucu", "task": "İkinci göz ve zor işler", "plain": "", "since": 0 },
+      { "id": "glm", "name": "GLM", "model": "GLM-5.3", "state": "calisiyor", "oda": "İçerik ve belge", "task": "API belgesinin eksik uçlarını tamamlıyor", "plain": "API belgesini güncelliyor", "since": 0 },
+      { "id": "copilot", "name": "Copilot", "model": "GitHub Copilot", "state": "bekliyor", "oda": "İnceleme (ikinci göz)", "task": "Riskli iş bekliyor", "plain": "", "since": 0 }
+    ],
+    "at": "14:20:00"
+  },
+  "LIMIT": {
+    "claude": { "oturum": 68, "hafta": 74, "oturumY": "03.12 18:00", "haftaY": "08.12 09:00" },
+    "codex": { "oturum": 82, "hafta": 61, "oturumY": "03.12 17:30", "haftaY": "07.12 12:00" },
+    "agy": { "oturum": 90, "hafta": 85, "oturumY": "03.12 19:00", "haftaY": "09.12 00:00" },
+    "copilot": { "premium": 76, "premiumY": "01.01 00:00" }
+  },
+  "MOLA": {},
+  "SISTEM": {
+    "cpu": 34,
+    "ramKullanilan": 18253611008,
+    "ramToplam": 34359738368,
+    "yuk": 3.4,
+    "cekirdek": 12,
+    "hizSiniri": 100,
+    "ust": [
+      { "ad": "node", "cpu": 18 },
+      { "ad": "clang", "cpu": 12 },
+      { "ad": "python3", "cpu": 4 }
+    ]
+  },
+  "BITEN": [
+    { "ne": "Bildirim ayarları ekranı tamamlandı ve testler geçti", "kim": "Opus", "zaman": "2026-12-03 13:45" },
+    { "ne": "Veritabanı göçü doğrulandı ve canlıya çıktı", "kim": "Sol", "zaman": "2026-12-03 11:20" },
+    { "ne": "API belge örnekleri güncellendi", "kim": "GLM", "zaman": "2026-12-02 18:10" },
+    { "ne": "Güvenlik denetimi ve hız sınırı testleri tamamlandı", "kim": "Astra", "zaman": "2026-12-02 15:30" },
+    { "ne": "Faz 1 kapandı: temel altyapı hazır", "kim": "Şef", "zaman": "2026-12-01 19:00" }
+  ],
+  "KARNE": {
+    "uretildi": "2026-12-03 14:15",
+    "isTurleri": [
+      { "id": "sunucu", "ad": "Sunucu ucu (API + lib)", "aciklama": "app/api, lib/ ve birlikte gelen göçler" },
+      { "id": "ios", "ad": "Swift / iOS ekranı", "aciklama": "ios/ altındaki Swift ekranları, XCTest" },
+      { "id": "test", "ad": "Test yazımı", "aciklama": "Kilitli kırmızı testler, test boşluğu kapatma" },
+      { "id": "belge", "ad": "Belge ve mağaza metni", "aciklama": "docs/ altındaki API belgesi ve kılavuzlar" }
+    ],
+    "isler": [
+      { "dal": "api-bildirim", "model": "Sol", "tur": "sunucu", "hedef": "Bildirim API ucu ve testleri", "tarih": "2026-12-03", "turSayisi": 1, "redTur": 0, "dakika": 9, "sonuc": "kabul", "sefDuzeltme": "yok", "birlesti": true, "not": "İlk turda temiz kabul" },
+      { "dal": "api-oturum", "model": "Sol", "tur": "sunucu", "hedef": "Oturum yenileme ucu", "tarih": "2026-12-02", "turSayisi": 1, "redTur": 0, "dakika": 11, "sonuc": "kabul", "sefDuzeltme": "yok", "birlesti": true, "not": null },
+      { "dal": "api-hiz", "model": "Sol", "tur": "sunucu", "hedef": "Hız sınırı ara katmanı", "tarih": "2026-12-01", "turSayisi": 1, "redTur": 0, "dakika": 8, "sonuc": "kabul", "sefDuzeltme": "az", "birlesti": true, "not": null },
+      { "dal": "ios-ayarlar", "model": "Opus", "tur": "ios", "hedef": "Ayarlar ekranı ve erişilebilirlik", "tarih": "2026-12-03", "turSayisi": 1, "redTur": 0, "dakika": 18, "sonuc": "kabul", "sefDuzeltme": "yok", "birlesti": true, "not": null },
+      { "dal": "ios-profil", "model": "Opus", "tur": "ios", "hedef": "Profil görünümü", "tarih": "2026-12-02", "turSayisi": 1, "redTur": 0, "dakika": 15, "sonuc": "kabul", "sefDuzeltme": "yok", "birlesti": true, "not": null },
+      { "dal": "ios-giris", "model": "Opus", "tur": "ios", "hedef": "Giriş akışı", "tarih": "2026-12-01", "turSayisi": 1, "redTur": 0, "dakika": 14, "sonuc": "kabul", "sefDuzeltme": "yok", "birlesti": true, "not": null },
+      { "dal": "test-guvenlik", "model": "Astra", "tur": "test", "hedef": "Yetki sınır testleri", "tarih": "2026-12-02", "turSayisi": 1, "redTur": 0, "dakika": 12, "sonuc": "kabul", "sefDuzeltme": "yok", "birlesti": true, "not": null },
+      { "dal": "test-kuyruk", "model": "Astra", "tur": "test", "hedef": "Kuyruk eşzamanlılık testleri", "tarih": "2026-12-01", "turSayisi": 1, "redTur": 0, "dakika": 10, "sonuc": "kabul", "sefDuzeltme": "yok", "birlesti": true, "not": null },
+      { "dal": "test-api", "model": "Astra", "tur": "test", "hedef": "Uçtan uca API testleri", "tarih": "2026-11-30", "turSayisi": 1, "redTur": 0, "dakika": 13, "sonuc": "kabul", "sefDuzeltme": "yok", "birlesti": true, "not": null },
+      { "dal": "belge-api", "model": "GLM", "tur": "belge", "hedef": "API referans belgesi", "tarih": "2026-12-02", "turSayisi": 1, "redTur": 0, "dakika": 7, "sonuc": "kabul", "sefDuzeltme": "yok", "birlesti": true, "not": null },
+      { "dal": "belge-kurulum", "model": "GLM", "tur": "belge", "hedef": "Kurulum adımları", "tarih": "2026-12-01", "turSayisi": 1, "redTur": 0, "dakika": 6, "sonuc": "kabul", "sefDuzeltme": "yok", "birlesti": true, "not": null },
+      { "dal": "belge-sss", "model": "GLM", "tur": "belge", "hedef": "Sık sorulan sorular", "tarih": "2026-11-30", "turSayisi": 1, "redTur": 0, "dakika": 8, "sonuc": "kabul", "sefDuzeltme": "yok", "birlesti": true, "not": null }
+    ],
+    "kayitlar": [
+      { "tarih": "2026-12-03 13:30", "dal": "api-bildirim", "model": "Sol", "seviye": "orta", "dakika": 9, "durum": "tamam", "dosya": "4" },
+      { "tarih": "2026-12-02 15:10", "dal": "test-guvenlik", "model": "Astra", "seviye": "ust", "dakika": 12, "durum": "tamam", "dosya": "3" },
+      { "tarih": "2026-12-02 18:00", "dal": "belge-api", "model": "GLM", "seviye": "basit", "dakika": 7, "durum": "tamam", "dosya": "2" }
+    ],
+    "modeller": {
+      "Sol": { "isSayisi": 3, "ortalamaDakika": 9.3, "sureSayisi": 3, "ilkTurKabul": 3, "ilkTurOlculen": 3, "duzeltme": { "yok": 2, "az": 1, "çok": 0, "ret": 0 }, "degerlendirmeSayisi": 3, "turler": [], "sonNotlar": [] },
+      "Opus": { "isSayisi": 3, "ortalamaDakika": 15.7, "sureSayisi": 3, "ilkTurKabul": 3, "ilkTurOlculen": 3, "duzeltme": { "yok": 3, "az": 0, "çok": 0, "ret": 0 }, "degerlendirmeSayisi": 3, "turler": [], "sonNotlar": [] },
+      "Astra": { "isSayisi": 3, "ortalamaDakika": 11.7, "sureSayisi": 3, "ilkTurKabul": 3, "ilkTurOlculen": 3, "duzeltme": { "yok": 3, "az": 0, "çok": 0, "ret": 0 }, "degerlendirmeSayisi": 3, "turler": [], "sonNotlar": [] },
+      "GLM": { "isSayisi": 3, "ortalamaDakika": 7.0, "sureSayisi": 3, "ilkTurKabul": 3, "ilkTurOlculen": 3, "duzeltme": { "yok": 3, "az": 0, "çok": 0, "ret": 0 }, "degerlendirmeSayisi": 3, "turler": [], "sonNotlar": [] }
+    },
+    "ozet": {}
+  },
+  "YOL": {
+    "guncellendi": "2026-12-03T14:00:00+03:00",
+    "sahip": [
+      { "baslik": "Üretim alan adını bağla", "aciklama": "Dağıtım hazır olduğunda DNS kayıtlarını doğrula." }
+    ],
+    "fazlar": [
+      {
+        "id": "faz-1",
+        "ad": "Faz 1 · Temel Altyapı",
+        "durum": "bitti",
+        "aciklama": "Çekirdek API, kimlik doğrulama ve temel veri modeli.",
+        "adimlar": [
+          { "baslik": "Veritabanı şeması", "durum": "bitti", "aciklama": "İlk göçler ve güvenlik kuralları tamamlandı.", "bitis": "2026-11-28" },
+          { "baslik": "Kimlik doğrulama", "durum": "bitti", "aciklama": "Oturum yönetimi ve testler geçti.", "bitis": "2026-12-01" }
+        ]
+      },
+      {
+        "id": "faz-2",
+        "ad": "Faz 2 · Uygulama ve Bildirimler",
+        "durum": "suruyor",
+        "aciklama": "Ayarlar ekranı, bildirim servisi ve API belgeleri.",
+        "adimlar": [
+          { "baslik": "Ayarlar ekranı", "durum": "suruyor", "aciklama": "Ekran ve birim testleri hazırlanıyor." },
+          { "baslik": "Bildirim servisi", "durum": "suruyor", "aciklama": "Kuyruk performansı ve gönderim uçları." },
+          { "baslik": "API belgeleri", "durum": "sirada", "aciklama": "Örnek istekler ve hata kodları." }
+        ]
+      },
+      {
+        "id": "faz-3",
+        "ad": "Faz 3 · Yayın Hazırlığı",
+        "durum": "sirada",
+        "aciklama": "Son duman testleri, mağaza metinleri ve canlıya çıkış.",
+        "adimlar": [
+          { "baslik": "Üretim duman testi", "durum": "sirada", "aciklama": "Canlı ortam sağlık kontrolü." },
+          { "baslik": "Mağaza yayını", "durum": "bekliyor", "aciklama": "Ekran görüntüleri ve sürüm notları." }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "projeAdi": "Han Projesi",
+  "ofisDizini": "~/.han-office",
+  "configDizini": "~/.config/han-office",
+  "isciDizini": "~/.han-office/isciler",
+  "projeler": {
+    "ana": "~/projects/my-app",
+    "dagitim": "~/projects/my-app-deploy",
+    "ek": [],
+    "worktreeOnek": "han-worker-",
+    "claudeWorktreeOnek": "han-claude-"
+  },
+  "canli": {
+    "saglikUrl": "https://example.com/api/health",
+    "yedekSaglikUrl": ""
+  },
+  "yolHaritasi": "~/projects/my-app/data/yol-haritasi.json",
+  "karne": {
+    "dersler": "~/projects/my-app/.claude/skills/oturum-orkestrasyonu/dersler.md",
+    "kayit": "~/projects/my-app/.claude/skills/oturum-orkestrasyonu/kayit.tsv"
+  },
+  "sunucu": {
+    "host": "127.0.0.1",
+    "port": 8766
+  },
+  "limit": {
+    "codexbarYolu": "/opt/homebrew/bin/codexbar",
+    "claudeKaynaklari": ["oauth", "cli"]
+  },
+  "saatDilimi": "Europe/Istanbul",
+  "havaDurumu": {
+    "sehir": "Istanbul",
+    "enlem": 41.01,
+    "boylam": 28.97
+  },
+  "kpssTarihi": "2027-09-05T10:15:00+03:00",
+  "ozetleyici": {
+    "etkin": true,
+    "model": "haiku",
+    "bitenBaslangic": ""
+  },
+  "modeller": {
+    "claude": {
+      "opus": "claude-opus-5-5",
+      "sonnet": "claude-sonnet-5-5",
+      "haiku": "claude-haiku-5-5"
+    },
+    "codex": {
+      "basit": "gpt-6-luna",
+      "orta": "gpt-6.2-sol",
+      "ust": "gpt-6.2-astra"
+    },
+    "glm": {
+      "model": "glm-5.3",
+      "saglayici": "glm",
+      "takilmaDk": "45",
+      "limitAtla": "1"
+    }
+  },
+  "isciler": [
+    { "id": "sef", "ad": "Şef", "model": "Opus 5.5", "oda": "Şef odası", "havuz": "claude", "gorev": "Planlıyor, kabul ediyor, birleştiriyor" },
+    { "id": "ios", "ad": "Opus", "model": "Opus 5.5", "oda": "iOS", "havuz": "claude", "gorev": "Uygulama ekranları" },
+    { "id": "sonnet", "ad": "Sonnet", "model": "Sonnet 5.5", "oda": "Şef odası", "havuz": "claude", "gorev": "Sırada iş bekliyor" },
+    { "id": "neon", "ad": "Neon", "model": "Gemini 4 Neon", "oda": "Sunucu", "havuz": "agy", "gorev": "Sunucu ve otomasyon" },
+    { "id": "hydrogen", "ad": "Hydrogen", "model": "Gemini 4 Hydrogen", "oda": "İçerik ve belge", "havuz": "agy", "gorev": "İçerik ve belge" },
+    { "id": "codex", "ad": "Sol", "model": "GPT-6.2 Sol", "oda": "Sunucu", "havuz": "codex", "gorev": "Sunucu ve API" },
+    { "id": "astra", "ad": "Astra", "model": "GPT-6.2 Astra", "oda": "Sunucu", "havuz": "codex", "gorev": "İkinci göz ve zor işler" },
+    { "id": "glm", "ad": "GLM", "model": "GLM-5.3", "oda": "İçerik ve belge", "havuz": "glm", "gorev": "İçerik ve orta işler" },
+    { "id": "copilot", "ad": "Copilot", "model": "GitHub Copilot", "oda": "İnceleme (ikinci göz)", "havuz": "copilot", "gorev": "Riskli iş bekliyor" }
+  ],
+  "oturumlar": [
+    { "ad": "Şef", "model": "opus", "izin": "auto" },
+    { "ad": "Uygulama işçisi", "model": "opus", "izin": "plan" }
+  ],
+  "launchd": {
+    "etiketOnEki": "com.han-office"
+  }
+}

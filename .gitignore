@@ -1,15 +1,39 @@
+# Local configuration and runtime data
+han.config.json
+.env*
+.DS_Store
+
+# Generated office data & logs
+durum.js
+karne.js
+mola.js
+yol.js
+limitler.json
+isler.json
+bitenler.json
+bitenler-birlesik.json
+oturumlar.json
+komuta.log
+komuta-launch.stderr
+komuta-cikti/
+sohbet/
+.han-olay/
+.durt
+.sade-onbellek.json
+.sade-istek.json
+.son-gorulme.json
+.is-ozet.kilit
+
+# macOS build artifacts & optional local assets
+*.app/
+uygulama/han/Han
+uygulama/han/han-1024.png
 node_modules/
 dist/
-varlik
-referans
-BRIF.md
-NOTLAR.md
+varlik/
 ekran/
-public/varlik/
 *.fbx
 *.glb
 *.gltf
 *.hdr
 *.ktx2
-.env*
-.DS_Store
