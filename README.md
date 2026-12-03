@@ -1,81 +1,83 @@
+**Türkçe** · [English](README.en.md)
+
 # Han
 
-A live, procedural isometric 3D office and full local **Control Tower (Kontrol Kulesi)** for your AI coding agents.
+Yapay zekâ kodlama işçilerin için kodla çizilen, canlı, izometrik bir 3B ofis ve tam yerel bir **Kontrol Kulesi**.
 
-Each agent sits at its room desk and types while working, switches to a live terminal screen when running tests, walks down the corridor to the break room when idle, heads out to **Shabby** (waffles) or **Starbucks** (coffee) when its 5-hour quota runs low, and sleeps in the **Haydarpaşa dorm** when its weekly quota runs out — surrounded by a procedural city with day/night sun cycles, seasons, traffic, pedestrians, birds, and live weather.
+Her işçi kendi odasındaki masasında oturur ve çalışırken klavyeye basar. Test çalıştırırken canlı terminal ekranına geçer, boştayken koridordan mola odasına yürür. 5 saatlik kotası azalınca **Shabby**'ye (waffle) ya da **Starbucks**'a (kahve) gider, haftalık kotası bitince **Haydarpaşa yurdunda** uyur. Etrafında gece-gündüz döngüsü, mevsimler, trafik, yayalar, kuşlar ve canlı hava durumu olan, kodla üretilmiş bir şehir vardır.
 
-Everything in the 3D scene is drawn procedurally in code with Three.js r128 (loaded with Subresource Integrity) — **no 3D model files, no build step, and zero npm dependencies**.
+3B sahnedeki her şey Three.js r128 ile kodda çizilir (Subresource Integrity ile yüklenir): **3B model dosyası yok, derleme adımı yok, npm bağımlılığı sıfır**.
 
-![Han isometric office](docs/han-ofis.png)
+![Han izometrik ofis](docs/han-ofis.png)
 
-![Workers page](docs/han-isciler.png)
+![İşçiler sayfası](docs/han-isciler.png)
 
-*Screenshots from demo mode (`npm run demo`) with sample data.*
+*Görüntüler örnek veriyle demo modundan (`npm run demo`) alındı.*
 
-## Features
+## Özellikler
 
-- **Isometric 3D Office (`komuta/ofis.html`)**: Procedural rooms (Chief, iOS, Server, Content & Docs, Review, Firebase, Break Room, Study Room), outdoor cafes & dorm, live Open-Meteo weather (rain, snow, clouds for your configured city), day/night cycle for your timezone, and hysteresis-stabilized walking (`ofis-yuru.js`) so agents don't flicker between desk and break room.
-- **Control Tower Pages (collapsible sidebar)**:
-  - `ofis.html` — Live 3D isometric office
-  - `isciler.html` — Live worker roster, room filter, and worker inspector
-  - `bitenler.html` — Delivery feed with daily throughput bars and search
-  - `limitler.html` — Provider quota gauges (Claude, Codex, AGY/Gemini, Copilot) + local Mac CPU/RAM/thermal telemetry
-  - `karne.html` — Model scorecard and Wilson-scored task router ("which task goes to which model?")
-  - `yol.html` — Phase & step roadmap matched live against active workers
-  - `komuta.html` — Local command cockpit: multi-session streaming Claude Code chat (with PNG/JPG/WebP/PDF attachments), worker launch/stop, acceptance & sandboxed merge checks, GLM queue, SQL proof/migration previews, and push/deploy gates
-- **Live Collector (`toplayici/`)**: Polls local processes, Claude Code transcripts, background commands, `xcodebuild`, Codex CLI/Desktop, GLM, Gemini/AGY families, Copilot, CodexBar quotas, and macOS hardware stats every 5 seconds — with instant wakeups via Claude Code hooks.
-- **Native macOS App (`uygulama/han/`)**: Borderless, notch-aware fullscreen `WKWebView` app (`Han.app`) that automatically fetches a one-time login link from the local bridge.
+- **İzometrik 3B ofis (`komuta/ofis.html`)**: Kodla üretilen odalar (Şef, iOS, Sunucu, İçerik ve Belgeler, İnceleme, Firebase, Mola Odası, Çalışma Odası), dışarıda kafeler ve yurt. Ayarladığın şehir için canlı Open-Meteo hava durumu (yağmur, kar, bulut), saat dilimine göre gece-gündüz döngüsü. Histerezisli yürüme (`ofis-yuru.js`) sayesinde işçiler masa ile mola odası arasında gidip gelip titremez.
+- **Kontrol Kulesi sayfaları (daraltılabilir kenar çubuğu)**:
+  - `ofis.html`: canlı 3B izometrik ofis
+  - `isciler.html`: canlı işçi listesi, oda süzgeci ve işçi inceleme paneli
+  - `bitenler.html`: günlük teslim çubukları ve aramayla teslim akışı
+  - `limitler.html`: sağlayıcı kota göstergeleri (Claude, Codex, AGY/Gemini, Copilot) ve Mac'in CPU, RAM ve ısı ölçümleri
+  - `karne.html`: model karnesi ve Wilson puanlı görev yönlendirici ("hangi iş hangi modele?")
+  - `yol.html`: etkin işçilerle canlı eşleştirilen faz ve adım yol haritası
+  - `komuta.html`: yerel komuta kokpiti. Çok oturumlu, akışlı Claude Code sohbeti (PNG/JPG/WebP/PDF ekleriyle), işçi başlatma ve durdurma, kabul ve korumalı alanda birleştirme kontrolleri, GLM kuyruğu, SQL kanıtı ve migration önizlemeleri, push ve dağıtım kapıları
+- **Canlı toplayıcı (`toplayici/`)**: Yerel süreçleri, Claude Code dökümlerini, arka plan komutlarını, `xcodebuild`'i, Codex CLI ve Desktop'ı, GLM'yi, Gemini/AGY ailelerini, Copilot'ı, CodexBar kotalarını ve macOS donanım verilerini 5 saniyede bir okur. Claude Code kancalarıyla anında da uyanır.
+- **Yerel macOS uygulaması (`uygulama/han/`)**: Çerçevesiz, çentiğe uyumlu, tam ekran bir `WKWebView` uygulaması (`Han.app`). Yerel köprüden tek kullanımlık giriş bağlantısını kendisi alır.
 
-## Quick Start (Demo Mode)
+## Hızlı başlangıç (demo modu)
 
-No dependencies or build step required. Run the built-in zero-dependency preview server (or any static server):
+Bağımlılık ya da derleme adımı gerekmez. Yerleşik, bağımlılıksız önizleme sunucusunu (ya da herhangi bir statik sunucuyu) çalıştır:
 
 ```sh
 npm run demo
-# or:
+# ya da:
 python3 -m http.server 8765
 ```
 
-Then open `http://127.0.0.1:8765/ofis.html` (or `http://127.0.0.1:8765/komuta/ofis.html` with `python3 -m http.server`). When no live `durum.js` exists, all pages automatically load sample data from `komuta/ornek-durum.json` (you can also force demo mode at any time with `?demo=1`).
+Sonra `http://127.0.0.1:8765/ofis.html` adresini aç (`python3 -m http.server` kullanıyorsan `http://127.0.0.1:8765/komuta/ofis.html`). Canlı bir `durum.js` yoksa bütün sayfalar örnek veriyi `komuta/ornek-durum.json` dosyasından yükler; demo modunu her zaman `?demo=1` ile de zorlayabilirsin.
 
-## Full Live Setup (macOS)
+## Tam canlı kurulum (macOS)
 
-Requires **Node.js 20+** and **Python 3** (standard library only). Optional: **Xcode Command Line Tools** (`swiftc`, to build `Han.app`), **CodexBar** (for live usage quotas), and **Claude Code** / **Codex CLI** / **AGY CLI**.
+**Node.js 20+** ve **Python 3** (yalnız standart kütüphane) gerekir. İsteğe bağlı olanlar: **Xcode Command Line Tools** (`Han.app`'i derlemek için `swiftc`), **CodexBar** (canlı kullanım kotaları için) ve **Claude Code** / **Codex CLI** / **AGY CLI**.
 
-### One-command install
+### Tek komutla kurulum
 
 ```sh
 bash scripts/kur.sh
 ```
 
-What `scripts/kur.sh` does:
-1. Creates `han.config.json` from `han.config.example.json` (if not present).
-2. Creates secure (`0700`) office data and config directories.
-3. Installs and loads two macOS `launchd` agents (`<etiketOnEki>.komuta` and `<etiketOnEki>.toplayici`).
-4. Compiles `~/Applications/Han.app` with your detected `node` path and repo path embedded in `Info.plist`.
-5. Prints the Claude Code hook snippet and login URL command.
+`scripts/kur.sh` şunları yapar:
+1. `han.config.example.json`'dan `han.config.json` oluşturur (yoksa).
+2. Güvenli (`0700`) ofis verisi ve ayar klasörlerini oluşturur.
+3. İki macOS `launchd` ajanını kurup yükler (`<etiketOnEki>.komuta` ve `<etiketOnEki>.toplayici`).
+4. Bulduğu `node` yolunu ve depo yolunu `Info.plist`'e yazarak `~/Applications/Han.app`'i derler.
+5. Claude Code kanca parçasını ve giriş bağlantısı komutunu yazdırır.
 
-Flags: `--no-launchd` (skip LaunchAgents), `--no-app` (skip `Han.app` build).
+Seçenekler: `--no-launchd` (LaunchAgent'ları atla), `--no-app` (`Han.app` derlemesini atla).
 
-To uninstall LaunchAgents and `~/Applications/Han.app` (without deleting your config or history):
+LaunchAgent'ları ve `~/Applications/Han.app`'i kaldırmak için (ayarların ve geçmişin silinmez):
 
 ```sh
 bash scripts/kaldir.sh
 ```
 
-### Generate a login URL manually
+### Giriş bağlantısını elle üretmek
 
-The command bridge binds strictly to `127.0.0.1:8766` and uses short-lived (2-minute) one-time login links that exchange for a 12-hour `sessionStorage` token (`X-Komuta-Oturum`):
+Komuta köprüsü yalnız `127.0.0.1:8766` adresini dinler. Kısa ömürlü (2 dakika), tek kullanımlık giriş bağlantıları kullanır; bağlantı 12 saatlik bir `sessionStorage` jetonuyla (`X-Komuta-Oturum`) değiştirilir:
 
 ```sh
 npm run login
-# equivalent:
+# aynısı:
 node komuta/komuta.js --giris
 ```
 
-### Claude Code instant-update hook
+### Claude Code anlık güncelleme kancası
 
-To make Claude Code sessions flip between active and idle immediately (without waiting for transcript timestamps), add the snippet from `scripts/ornek-claude-hooks.json` (replacing `__HAN_ROOT__` with your repo path) into `~/.claude/settings.json`:
+Claude Code oturumlarının, döküm zaman damgalarını beklemeden anında etkin ya da boşta görünmesi için `scripts/ornek-claude-hooks.json` dosyasındaki parçayı (`__HAN_ROOT__` yerine depo yolunu yazarak) `~/.claude/settings.json` dosyasına ekle:
 
 ```json
 {
@@ -90,81 +92,70 @@ To make Claude Code sessions flip between active and idle immediately (without w
 }
 ```
 
-## Configuration (`han.config.json`)
+## Yapılandırma (`han.config.json`)
 
-Copy `han.config.example.json` to `han.config.json` (git-ignored) and adjust it to your environment:
+`han.config.example.json` dosyasını `han.config.json` olarak kopyala (git'e girmez) ve kendi ortamına göre düzenle:
 
-| Key | Purpose |
+| Anahtar | Amacı |
 | --- | --- |
-| `projeAdi` | Display name shown in Roadmap and Scorecard pages |
-| `ofisDizini` | Runtime data directory for `durum.js`, `karne.js`, `yol.js`, chat logs (default `~/.han-office`) |
-| `configDizini` | Auth/login code directory with `0700` permissions (default `~/.config/han-office`) |
-| `isciDizini` | Worker briefs, reports (`kabul.txt`, `son.md`), and `glm-kuyruk/` |
-| `projeler.ana` | Main project Git repository path |
-| `projeler.dagitim` | Clean deployment clone path (used by Komuta's deploy gate) |
-| `projeler.ek` | Additional project paths scanned by the live collector |
-| `projeler.worktreeOnek` | Prefix for worker worktrees next to `projeler.ana` (default `han-worker-`) |
-| `canli.saglikUrl` | Health check URL verified after deploy |
-| `yolHaritasi` | Path to your roadmap JSON file compiled into `yol.js` |
-| `karne.dersler`, `karne.kayit` | Paths to scorecard markdown & TSV logs |
-| `sunucu.host`, `sunucu.port` | Bridge bind address (default `127.0.0.1:8766`) |
-| `limit.codexbarYolu` | Path to `codexbar` binary (default `/opt/homebrew/bin/codexbar`) |
-| `saatDilimi` | IANA timezone for clocks, day/night sun, seasons, and weather (default `Europe/Istanbul`) |
-| `havaDurumu` | `{ sehir, enlem, boylam }` for live Open-Meteo weather in the 3D scene |
-| `ozetleyici` | Enable/disable optional Claude Haiku plain-language task summarizer |
-| `modeller` | Model IDs for Claude, Codex (`basit`/`orta`/`ust`), and GLM |
-| `isciler` | Worker roster (`id`, `ad`, `model`, `oda`, `havuz`, `gorev`) |
-| `oturumlar` | Default chat sessions created on first launch |
-| `launchd.etiketOnEki` | Prefix for macOS LaunchAgent labels (default `com.han-office`) |
+| `projeAdi` | Yol haritası ve karne sayfalarında görünen ad |
+| `ofisDizini` | `durum.js`, `karne.js`, `yol.js` ve sohbet kayıtları için çalışma verisi klasörü (varsayılan `~/.han-office`) |
+| `configDizini` | `0700` izinli giriş/kimlik kodu klasörü (varsayılan `~/.config/han-office`) |
+| `isciDizini` | İşçi brifleri, raporlar (`kabul.txt`, `son.md`) ve `glm-kuyruk/` |
+| `projeler.ana` | Ana projenin Git deposu yolu |
+| `projeler.dagitim` | Temiz dağıtım kopyasının yolu (Komuta'nın dağıtım kapısı kullanır) |
+| `projeler.ek` | Canlı toplayıcının taradığı ek proje yolları |
+| `projeler.worktreeOnek` | `projeler.ana`'nın yanındaki işçi worktree'leri için ön ek (varsayılan `han-worker-`) |
+| `canli.saglikUrl` | Dağıtımdan sonra kontrol edilen sağlık adresi |
+| `yolHaritasi` | `yol.js`'e derlenen yol haritası JSON dosyasının yolu |
+| `karne.dersler`, `karne.kayit` | Karne markdown ve TSV kayıtlarının yolları |
+| `sunucu.host`, `sunucu.port` | Köprünün dinlediği adres (varsayılan `127.0.0.1:8766`) |
+| `limit.codexbarYolu` | `codexbar` programının yolu (varsayılan `/opt/homebrew/bin/codexbar`) |
+| `saatDilimi` | Saatler, gece-gündüz, mevsimler ve hava durumu için IANA saat dilimi (varsayılan `Europe/Istanbul`) |
+| `havaDurumu` | 3B sahnedeki canlı Open-Meteo hava durumu için `{ sehir, enlem, boylam }` |
+| `ozetleyici` | İsteğe bağlı, görevleri sade dille özetleyen Claude Haiku özetleyicisini açar ya da kapatır |
+| `modeller` | Claude, Codex (`basit`/`orta`/`ust`) ve GLM model kimlikleri |
+| `isciler` | İşçi listesi (`id`, `ad`, `model`, `oda`, `havuz`, `gorev`) |
+| `oturumlar` | İlk açılışta oluşturulan varsayılan sohbet oturumları |
+| `launchd.etiketOnEki` | macOS LaunchAgent etiketlerinin ön eki (varsayılan `com.han-office`) |
 
-## Supported Agents
+## Desteklenen işçiler
 
-- **Claude Code**: Detected via running processes + `~/.claude/projects/*.jsonl` transcripts + active background commands + `xcodebuild` simulator runs + instant `UserPromptSubmit`/`Stop` hooks.
-- **Codex CLI & ChatGPT Codex Desktop**: Detected via `codex exec` / `codex-isci.sh` processes and `~/.codex/sessions/*.jsonl`.
-- **Gemini / AGY**: Detected per model family (`neon`, `hydrogen`, etc.) from running `agy` CLI processes.
-- **GLM**: Detected from `codex exec` runs using your configured GLM model, with built-in 2-slot queue management in Komuta.
-- **GitHub Copilot**: Detected from review script runs (`scripts/copilot-oku.sh`); sits in the study room when idle.
+- **Claude Code**: Çalışan süreçler, `~/.claude/projects/*.jsonl` dökümleri, etkin arka plan komutları, `xcodebuild` simülatör çalıştırmaları ve anlık `UserPromptSubmit`/`Stop` kancalarıyla bulunur.
+- **Codex CLI ve ChatGPT Codex Desktop**: `codex exec` / `codex-isci.sh` süreçleri ve `~/.codex/sessions/*.jsonl` dosyalarıyla bulunur.
+- **Gemini / AGY**: Çalışan `agy` CLI süreçlerinden model ailesine göre (`neon`, `hydrogen` vb.) bulunur.
+- **GLM**: Ayarladığın GLM modelini kullanan `codex exec` çalıştırmalarından bulunur; Komuta'da yerleşik, 2 yuvalı bir kuyrukla yönetilir.
+- **GitHub Copilot**: İnceleme betiği çalıştırmalarından (`scripts/copilot-oku.sh`) bulunur; boştayken çalışma odasında oturur.
 
-## Status JSON Format
+## Durum JSON biçimi
 
-The live collector writes `durum.js` (`window.OFIS = ...; window.LIMIT = ...; window.BITEN = ...; window.SISTEM = ...;`) as plain data parsed without `eval`. In demo mode, `komuta/ornek-durum.json` holds the same structure:
+Canlı toplayıcı `durum.js` dosyasını (`window.OFIS = ...; window.LIMIT = ...; window.BITEN = ...; window.SISTEM = ...;`) `eval` kullanılmadan okunan düz veri olarak yazar. Demo modunda `komuta/ornek-durum.json` aynı yapıyı taşır:
 
-- `OFIS.workers[]`: `{ id, name, model, state, oda, task, plain, since, dal }` where `state` is `calisiyor`, `test`, `bekliyor`, or `yurtta`.
-- `LIMIT`: `{ claude, codex, agy, copilot }` remaining percentages (`oturum`, `hafta`, `premium`) and reset timestamps (`oturumY`, `haftaY`, `premiumY`).
-- `BITEN[]`: `{ ne, kim, zaman }` completed delivery entries.
+- `OFIS.workers[]`: `{ id, name, model, state, oda, task, plain, since, dal }`; `state` değeri `calisiyor`, `test`, `bekliyor` ya da `yurtta` olur.
+- `LIMIT`: `{ claude, codex, agy, copilot }` için kalan yüzdeler (`oturum`, `hafta`, `premium`) ve sıfırlanma zamanları (`oturumY`, `haftaY`, `premiumY`).
+- `BITEN[]`: `{ ne, kim, zaman }` biçiminde tamamlanan teslimler.
 - `SISTEM`: `{ cpu, ramKullanilan, ramToplam, yuk, cekirdek, hizSiniri, ust }`.
 
-## Building the macOS App Manually
+## macOS uygulamasını elle derlemek
 
 ```sh
 swiftc -O -framework AppKit -framework WebKit uygulama/han/Han.swift -o Han
 ```
 
-`scripts/kur.sh` packages this binary into `~/Applications/Han.app` with `Han.icns` (regenerable via `swift uygulama/han/ikon.swift out.png`) and writes your `node` and `komuta.js` paths into `Info.plist`.
+`scripts/kur.sh` bu programı `Han.icns` ile birlikte `~/Applications/Han.app` içine paketler (simge `swift uygulama/han/ikon.swift out.png` ile yeniden üretilebilir) ve `node` ile `komuta.js` yollarını `Info.plist`'e yazar.
 
-## Verification & Tests
+## Doğrulama ve testler
 
 ```sh
-npm run check   # node --check on all JS/MJS files
-npm test        # runs komuta/komuta.test.mjs (bridge security, SSE chat, walking, scorecard)
+npm run check   # bütün JS/MJS dosyalarında node --check
+npm test        # komuta/komuta.test.mjs (köprü güvenliği, SSE sohbet, yürüme, karne)
 ```
 
-## Known Gaps / Bilinen Eksikler
+## Bilinen eksikler
 
-- **Target-project helper scripts**: Komuta's *Start Worker*, *SQL Proof*, *Migration Backup & Test*, and *Review* actions expect project-specific helper scripts (`scripts/codex-isci.sh`, `scripts/codex-oku.sh`, `scripts/copilot-oku.sh`, `scripts/sql-kanit.sh`, `scripts/sql-uygula-test.sh`, `scripts/yedek/yedek.sh`) to exist inside your own target repository (`projeler.ana`). Those scripts depend on each project's stack and database setup, so they are not bundled here. All other features (3D office, live collector, limits, scorecard, roadmap, delivery feed, Claude Code streaming chat, Git acceptance & sandboxed merge, push/deploy, macOS app) work out of the box.
-- **macOS focus**: System telemetry (`sistem.sh`), `launchd` setup (`scripts/kur.sh`), `sandbox-exec` merge isolation, and `Han.app` target macOS. The web UI and demo mode work on any OS with Node.js 20+ or Python 3.
+- **Hedef projedeki yardımcı betikler**: Komuta'nın *İşçi Başlat*, *SQL Kanıtı*, *Migration Yedek ve Test* ve *İnceleme* eylemleri, kendi hedef deponda (`projeler.ana`) projeye özel yardımcı betiklerin bulunmasını bekler: `scripts/codex-isci.sh`, `scripts/codex-oku.sh`, `scripts/copilot-oku.sh`, `scripts/sql-kanit.sh`, `scripts/sql-uygula-test.sh`, `scripts/yedek/yedek.sh`. Bu betikler her projenin yapısına ve veritabanına bağlı olduğu için burada yer almaz. Diğer bütün özellikler kurulumdan hemen sonra çalışır: 3B ofis, canlı toplayıcı, limitler, karne, yol haritası, teslim akışı, Claude Code akışlı sohbeti, Git kabulü ve korumalı alanda birleştirme, push ve dağıtım, macOS uygulaması.
+- **macOS odaklı**: Sistem ölçümleri (`sistem.sh`), `launchd` kurulumu (`scripts/kur.sh`), `sandbox-exec` ile birleştirme yalıtımı ve `Han.app` macOS içindir. Web arayüzü ve demo modu Node.js 20+ ya da Python 3 olan her işletim sisteminde çalışır.
 
-## License
+## Lisans
 
 MIT.
-
----
-
-## Türkçe Özet
-
-**Han**, yapay zekâ kodlama işçilerinin canlı durumunu izlemek ve yönetmek için kodla çizilen izometrik bir 3B ofis ve yerel **Kontrol Kulesi** uygulamasıdır. Hiçbir 3B model dosyası veya derleme aracı (Vite vb.) gerektirmez; Three.js r128 (SRI doğrulamalı CDN) ile düz HTML/JS olarak çalışır.
-
-- **Hızlı demo:** `npm run demo` (veya `python3 -m http.server 8765`) ile `komuta/ornek-durum.json` üzerinden tüm sayfaları hemen görebilirsin.
-- **Tam canlı kurulum (macOS):** `bash scripts/kur.sh` komutu `han.config.json` dosyasını oluşturur, `launchd` ile Komuta köprüsünü ve 5 saniyelik canlı toplayıcıyı başlatır, çentik uyumlu `~/Applications/Han.app` uygulamasını derler ve Claude Code anlık kanca (`han-olay.sh`) örneğini yazdırır. Kaldırmak için `bash scripts/kaldir.sh` kullanılır.
-- **Yapılandırma:** Tüm kişisel ve proje yolları, işçi listesi, CodexBar yolu, saat dilimi ve hava durumu konumu `han.config.json` dosyasından okunur (`han.config.example.json` şablon olarak depodadır).
-- **Bilinen eksikler:** Komuta'dan işçi başlatma ve SQL kanıtı/yedek işlemleri, hedef projenin kendi `scripts/` klasöründe bulunan projeye özel yardımcı betikleri (`codex-isci.sh`, `sql-kanit.sh`, `sql-uygula-test.sh`, `yedek.sh`) çağırır; bu betikler projeye göre değiştiği için depoda yer almaz.
