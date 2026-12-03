@@ -6,6 +6,12 @@ Each agent sits at its room desk and types while working, switches to a live ter
 
 Everything in the 3D scene is drawn procedurally in code with Three.js r128 (loaded with Subresource Integrity) — **no 3D model files, no build step, and zero npm dependencies**.
 
+![Han isometric office](docs/han-ofis.png)
+
+![Workers page](docs/han-isciler.png)
+
+*Screenshots from demo mode (`npm run demo`) with sample data.*
+
 ## Features
 
 - **Isometric 3D Office (`komuta/ofis.html`)**: Procedural rooms (Chief, iOS, Server, Content & Docs, Review, Firebase, Break Room, Study Room), outdoor cafes & dorm, live Open-Meteo weather (rain, snow, clouds for your configured city), day/night cycle for your timezone, and hysteresis-stabilized walking (`ofis-yuru.js`) so agents don't flicker between desk and break room.
